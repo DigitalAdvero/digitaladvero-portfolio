@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SMS podsjetnik — demo | DigitalAdvero</title>
+<meta name="description" content="Demo: automatski SMS podsjetnici za vaše klijente — registracija vozila, servis, tahograf, grijanje, dokumentacija. DigitalAdvero.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0a10">
+<link rel="icon" href="../../assets/images/brand/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Geist";src:url("../../assets/fonts/geist-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Geist";src:url("../../assets/fonts/geist-latin-ext-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Geist Mono";src:url("../../assets/fonts/geist-mono-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --bg:#f6f5f2; --card:#ffffff; --ink:#15131a; --muted:#6c6875; --line:#e7e4ee;
+  --blue:#1f4dff; --blue-soft:#eef2ff; --orange:#ff5a1f; --green:#0f9d58; --green-soft:#e8f6ee; --amber:#b26a00; --amber-soft:#fff4e0;
+  --radius:16px; --shadow:0 1px 2px rgba(20,16,30,.05),0 8px 24px rgba(20,16,30,.06);
+  --sans:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--blue)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+/* top */
+.top{background:#0b0a10;color:#f4f1f7}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font-weight:650;letter-spacing:-.2px}
+.logo{width:30px;height:30px;border-radius:8px;background:#fff;color:#0b0a10;display:grid;place-items:center;font-weight:800;font-size:13px;letter-spacing:-.5px}
+.demo-badge{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,90,31,.16);color:#ffb08f;border:1px solid rgba(255,90,31,.35);padding:4px 9px;border-radius:999px}
+/* hero */
+.hero{background:#0b0a10;color:#f4f1f7;padding:28px 0 92px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#b9c4ff}
+.hero h1{font-size:clamp(28px,4.4vw,46px);line-height:1.08;letter-spacing:-1.2px;margin:10px 0 12px;font-weight:650;max-width:900px}
+.hero h1 em{font-style:normal;color:#ff8a5c}
+.hero p{color:#c9c4d3;max-width:720px;margin:0;font-size:16.5px}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.mode{font:inherit;font-size:13.5px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:#e9e6ef;padding:8px 13px;border-radius:999px;cursor:pointer}
+.mode[aria-pressed="true"]{background:#fff;color:#0b0a10;border-color:#fff;font-weight:600}
+.mode:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8fa6ff;outline-offset:2px}
+/* layout */
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:20px;margin-top:-64px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card h2{font-size:16px;margin:0;letter-spacing:-.2px}
+.card .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.card .bd{padding:18px}
+.sub{color:var(--muted);font-size:13px}
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+@media (max-width:560px){.kpis{grid-template-columns:1fr}}
+.kpi{padding:16px 18px}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--muted);font-size:13px}
+.kpi .tag{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+/* form */
+form.add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:560px){form.add{grid-template-columns:1fr}}
+label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:500}
+input,select{width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fbfbfd;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.full{grid-column:1/-1}
+.btn{font:inherit;font-weight:600;font-size:14.5px;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--blue);color:#fff}
+.btn.ghost{background:var(--blue-soft);color:var(--blue)}
+.row-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* table */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;padding:10px 18px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 18px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.mono{font-family:var(--mono);font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:999px}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip.wait{background:var(--blue-soft);color:var(--blue)}
+.chip.sent{background:var(--amber-soft);color:var(--amber)}
+.chip.back{background:var(--green-soft);color:var(--green)}
+tr.new td{animation:flash 1.6s ease}
+@keyframes flash{0%{background:#fff7d6}100%{background:transparent}}
+/* phone */
+.phone-col{position:sticky;top:16px;align-self:start}
+.phone{width:100%;max-width:330px;margin:0 auto;border-radius:38px;background:#0b0a10;padding:12px;box-shadow:0 30px 60px rgba(20,16,30,.22)}
+.screen{background:#f2f2f7;border-radius:28px;overflow:hidden;min-height:470px;display:flex;flex-direction:column}
+.sbar{display:flex;justify-content:space-between;font-size:12px;font-weight:600;padding:10px 20px 4px;color:#111}
+.chat-hd{text-align:center;padding:6px 10px 12px;border-bottom:1px solid #dcdce2;background:#f7f7fa}
+.avatar{width:42px;height:42px;border-radius:50%;margin:0 auto 4px;background:#c7cbd6;display:grid;place-items:center;color:#fff;font-weight:700}
+.sender{font-size:13px;font-weight:600}
+.msgs{padding:14px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.when{font-size:11px;color:#8a8a92;text-align:center}
+.bubble{background:#e5e5ea;color:#111;border-radius:18px 18px 18px 6px;padding:10px 12px;font-size:14px;line-height:1.38;max-width:90%;white-space:pre-wrap;word-wrap:break-word}
+.bubble.me{align-self:flex-end;background:#0a84ff;color:#fff;border-radius:18px 18px 6px 18px}
+.counter{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-align:center;margin-top:12px}
+.note{font-size:13px;color:var(--muted);text-align:center;margin:10px auto 0;max-width:320px}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0}
+@media (max-width:760px){.steps{grid-template-columns:1fr}}
+.step{padding:18px}
+.step .n{font-family:var(--mono);font-size:12px;color:var(--blue);font-weight:600}
+.step h3{margin:6px 0 4px;font-size:16px;letter-spacing:-.2px}
+.step p{margin:0;color:var(--muted);font-size:14px}
+.cta{background:#0b0a10;color:#f4f1f7;border-radius:var(--radius);padding:26px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;margin:10px 0 40px}
+.cta h2{margin:0 0 4px;font-size:22px;letter-spacing:-.5px}
+.cta p{margin:0;color:#c9c4d3}
+.cta .btn{background:#fff;color:#0b0a10}
+.cta .btn.alt{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}
+footer{color:var(--muted);font-size:12.5px;padding:0 0 30px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){tr.new td{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="https://digitaladvero.com" aria-label="DigitalAdvero početna"><span class="logo" aria-hidden="true">DA</span>DigitalAdvero</a>
+    <span class="demo-badge">Demo · izmišljeni podaci</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow" id="eyebrow">SMS podsjetnik</div>
+    <h1 id="title">Vaš klijent dobije SMS prije roka <em>i vrati se baš kod vas.</em></h1>
+    <p id="lead">Upišete broj mobitela i datum jednom. Sistem sam pošalje podsjetnik s nazivom vaše firme kao pošiljaocem, u pravo vrijeme. Nikoga ne morate zvati.</p>
+    <div class="modes" role="group" aria-label="Odaberite vrstu podsjetnika" id="modes"></div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="grid">
+    <div>
+      <div class="kpis">
+        <div class="card kpi"><div class="tag">primjer · ovaj mjesec</div><div class="v" id="k1">0</div><div class="l" id="k1l">ističe ovaj mjesec</div></div>
+        <div class="card kpi"><div class="tag">primjer · ovaj mjesec</div><div class="v" id="k2">0</div><div class="l">SMS poslano automatski</div></div>
+        <div class="card kpi"><div class="tag">primjer · ovaj mjesec</div><div class="v" id="k3">0</div><div class="l" id="k3l">vratilo se kod vas</div></div>
+      </div>
+
+      <section class="card" aria-labelledby="addh">
+        <div class="hd"><h2 id="addh">Novi unos</h2><span class="sub">Traje 15 sekundi</span></div>
+        <div class="bd">
+          <form class="add" id="addForm" autocomplete="off">
+            <div><label for="fUnit" id="lUnit">Registarska oznaka</label><input id="fUnit" required></div>
+            <div><label for="fName">Ime klijenta</label><input id="fName" placeholder="npr. Amir H." required></div>
+            <div><label for="fPhone">Broj mobitela</label><input id="fPhone" inputmode="tel" placeholder="06X XXX XXX" required></div>
+            <div><label for="fDate" id="lDate">Registracija ističe</label><input id="fDate" type="date" required></div>
+            <div class="full row-actions">
+              <button class="btn" type="submit">Dodaj i zakaži SMS</button>
+              <span class="sub" id="whenTxt">SMS ide automatski 30 i 7 dana prije roka.</span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:20px" aria-labelledby="listh">
+        <div class="hd"><h2 id="listh">Nadolazeći podsjetnici</h2><span class="sub" id="countTxt"></span></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th id="thUnit">Vozilo</th><th>Klijent</th><th>Mobitel</th><th id="thDate">Ističe</th><th>Status</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <aside class="phone-col" aria-label="Pregled SMS poruke">
+      <div class="phone">
+        <div class="screen">
+          <div class="sbar"><span id="clock">9:41</span><span>●●● 4G</span></div>
+          <div class="chat-hd"><div class="avatar" id="avatar">P</div><div class="sender" id="senderName">Pošiljalac</div></div>
+          <div class="msgs" aria-live="polite">
+            <div class="when" id="whenLabel">Danas, 10:00</div>
+            <div class="bubble" id="sms"></div>
+            <div class="bubble me" id="reply" hidden>Hvala, dolazim u petak 👍</div>
+          </div>
+        </div>
+      </div>
+      <div class="counter" id="counter"></div>
+      <p class="note">Ovako izgleda poruka na mobitelu vašeg klijenta. Kao pošiljalac piše naziv vaše firme, ne broj.</p>
+    </aside>
+  </div>
+
+  <div class="steps">
+    <div class="card step"><div class="n">01</div><h3>Upišete jednom</h3><p>Pri dolasku klijenta upišete broj i datum. Može i uvoz postojećeg spiska iz Excela.</p></div>
+    <div class="card step"><div class="n">02</div><h3>SMS ide sam</h3><p>Sistem svaki dan provjeri rokove i pošalje poruku s vašim nazivom. Bez aplikacije za klijenta.</p></div>
+    <div class="card step"><div class="n">03</div><h3>Klijent se vrati</h3><p>Vidite ko je dobio poruku i ko se vratio. Podaci ostaju vaši, a klijent može odjaviti SMS.</p></div>
+  </div>
+
+  <div class="cta">
+    <div>
+      <h2>Želite probni SMS sa svojim nazivom?</h2>
+      <p>Pošaljite broj mobitela i za nekoliko minuta stiže poruka, tačno kakvu bi dobio vaš klijent.</p>
+    </div>
+    <div class="row-actions">
+      <a class="btn" href="mailto:digitaladvero@gmail.com?subject=Probni%20SMS%20podsjetnik">Pošaljite email</a>
+      <a class="btn alt" href="tel:+38762810036">062 810 036</a>
+    </div>
+  </div>
+  <footer>Demo stranica DigitalAdvero. Svi podaci na ovoj stranici su izmišljeni i služe samo za prikaz. SMS se šalje samo klijentima koji su dali saglasnost.</footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var qs = new URLSearchParams(location.search);
+  function clean(s, max){ return (s||"").replace(/[<>]/g,"").trim().slice(0,max||40); }
+  var bizName = clean(qs.get("n"), 32) || "";
+  var bizTel = clean(qs.get("t"), 20) || "";
+
+  var MODES = {
+    auto: {
+      label:"Registracija vozila", eyebrow:"SMS podsjetnik za registraciju",
+      title:'Vozač dobije SMS prije isteka registracije <em>i dođe baš kod vas.</em>',
+      lead:"Redovni tehnički pregled radi se u zadnjih 30 dana prije isteka registracije. Ko prvi podsjeti vozača, taj ga i dobije. Sistem to radi sam, s nazivom vaše stanice kao pošiljaocem.",
+      unit:"Registarska oznaka", unitPh:"npr. K23-M-456", th:"Vozilo", date:"Registracija ističe", thDate:"Ističe",
+      k1l:"vozila ističe registracija", k3l:"vratilo se na tehnički", when:"SMS ide automatski 30 i 7 dana prije isteka.",
+      def:"Vaša stanica", k:[214,186,61],
+      sms:function(n,u,d,t){ return n+": Postovani, registracija vozila "+u+" istice "+d+". Tehnicki pregled obavite kod nas bez cekanja. Zakazite termin: "+t; },
+      rows:[["A12-J-345","Edin M.","061 ••• 112","+5","sent"],["K23-M-456","Selma K.","062 ••• 908","+9","sent"],["E45-O-789","Haris B.","063 ••• 551","+12","back"],["T67-K-210","Amra S.","061 ••• 734","+18","wait"],["M89-A-432","Nermin H.","065 ••• 267","+26","wait"]]
+    },
+    servis: {
+      label:"Servis i gume", eyebrow:"SMS podsjetnik za servis",
+      title:'Klijent dobije SMS kad je vrijeme za servis <em>i vrati se u vaš servis.</em>',
+      lead:"Mali servis, zamjena ulja, zimske ili ljetne gume. Upišete datum ili kilometražu, a sistem pošalje podsjetnik s nazivom vašeg servisa.",
+      unit:"Registarska oznaka", unitPh:"npr. A12-J-345", th:"Vozilo", date:"Sljedeći servis", thDate:"Servis",
+      k1l:"vozila za servis ovaj mjesec", k3l:"zakazalo servis", when:"SMS ide automatski 14 i 3 dana prije termina.",
+      def:"Vaš servis", k:[132,118,47],
+      sms:function(n,u,d,t){ return n+": Postovani, za vozilo "+u+" je "+d+" vrijeme za redovni servis. Termin zakazite na "+t+". Hvala!"; },
+      rows:[["A12-J-345","Edin M.","061 ••• 112","+3","sent"],["E45-O-789","Haris B.","063 ••• 551","+6","back"],["K23-M-456","Selma K.","062 ••• 908","+11","wait"],["T67-K-210","Amra S.","061 ••• 734","+15","wait"],["J34-E-901","Dino R.","062 ••• 640","+21","wait"]]
+    },
+    tahograf: {
+      label:"Tahograf i vage", eyebrow:"Podsjetnik za periodičnu provjeru",
+      title:'Prevoznik dobije podsjetnik prije isteka provjere tahografa <em>i ne rizikuje kaznu.</em>',
+      lead:"Za flote i firme: sistem prati rokove periodičnih provjera i baždarenja i na vrijeme pošalje SMS i email s nazivom vaše radionice.",
+      unit:"Vozilo / uređaj", unitPh:"npr. T67-K-210 (tahograf)", th:"Vozilo / uređaj", date:"Provjera ističe", thDate:"Ističe",
+      k1l:"provjera ističe ovaj mjesec", k3l:"zakazalo provjeru", when:"Poruka ide 45 i 14 dana prije isteka.",
+      def:"Vaša radionica", k:[38,35,22],
+      sms:function(n,u,d,t){ return n+": Postovani, periodicna provjera tahografa za vozilo "+u+" istice "+d+". Termin zakazite na "+t+"."; },
+      rows:[["T67-K-210","Trans d.o.o.","061 ••• 734","+8","sent"],["M89-A-432","Špedicija X","065 ••• 267","+14","back"],["E45-O-789","Prevoz B.","063 ••• 551","+20","wait"],["K90-T-118","Logistik d.o.o.","062 ••• 330","+31","wait"]]
+    },
+    grijanje: {
+      label:"Servis grijanja", eyebrow:"Podsjetnik za godišnji servis",
+      title:'Klijent dobije podsjetnik za godišnji servis grijanja <em>prije prve hladnoće.</em>',
+      lead:"Kotlovi, peći, kamini i dimnjaci traže redovan servis. Sistem pamti kad ste bili kod klijenta i podsjeti ga za godinu dana, s nazivom vaše firme.",
+      unit:"Adresa / uređaj", unitPh:"npr. Jelah, kotao na pelet", th:"Adresa / uređaj", date:"Sljedeći servis", thDate:"Servis",
+      k1l:"servisa dospijeva ovaj mjesec", k3l:"zakazalo servis", when:"SMS ide 21 i 5 dana prije roka.",
+      def:"Vaša firma", k:[57,52,24],
+      sms:function(n,u,d,t){ return n+": Postovani, prosla je godina od servisa ("+u+"). Preporucujemo servis do "+d+". Termin: "+t; },
+      rows:[["Tešanj, kotao na pelet","Mirza T.","061 ••• 412","+4","sent"],["Jelah, kamin","Lejla H.","062 ••• 090","+9","back"],["Usora, plinski bojler","Kenan D.","063 ••• 287","+16","wait"],["Medakovo, peć na drva","Fata A.","061 ••• 905","+22","wait"]]
+    },
+    knjig: {
+      label:"Knjigovodstvo", eyebrow:"Podsjetnik klijentima agencije",
+      title:'Klijenti na vrijeme dostave izvode i fakture, <em>a vi ne jurite nikoga telefonom.</em>',
+      lead:"Svakog mjeseca sistem sam pošalje SMS i email klijentima koji još nisu dostavili dokumentaciju, s rokom i nazivom vaše agencije. Vi vidite ko je dostavio.",
+      unit:"Firma klijenta", unitPh:"npr. Pekara Zrno d.o.o.", th:"Klijent", date:"Rok za dokumentaciju", thDate:"Rok",
+      k1l:"klijenata ima rok ovaj mjesec", k3l:"dostavilo na vrijeme", when:"Podsjetnik ide 5 i 1 dan prije roka.",
+      def:"Vaša agencija", k:[46,46,41],
+      sms:function(n,u,d,t){ return n+": Postovani, podsjetnik za "+u+": izvode i ulazne/izlazne fakture za prethodni mjesec dostavite do "+d+". Hvala!"; },
+      rows:[["Pekara Zrno d.o.o.","Samir Z.","061 ••• 300","+2","sent"],["Auto servis M","Muamer M.","062 ••• 772","+2","back"],["Salon Lea","Lejla P.","063 ••• 118","+2","back"],["Trans K d.o.o.","Kemal T.","061 ••• 456","+2","wait"],["Market S","Senad S.","065 ••• 029","+2","wait"]]
+    },
+    apoteka: {
+      label:"Apoteka", eyebrow:"SMS obavijest o naručenom lijeku",
+      title:'Kupac dobije SMS kad naručeni lijek stigne <em>i prestane zvati da pita.</em>',
+      lead:"Jedan klik kad stigne narudžba i kupac dobije kratku poruku s nazivom apoteke. Poruka ne sadrži naziv lijeka ni dijagnozu, samo obavijest.",
+      unit:"Narudžba", unitPh:"npr. narudžba #2041", th:"Narudžba", date:"Može se preuzeti do", thDate:"Preuzeti do",
+      k1l:"narudžbi ovaj mjesec", k3l:"preuzeto bez poziva", when:"SMS ide čim označite da je narudžba stigla.",
+      def:"Vaša apoteka", k:[173,173,158],
+      sms:function(n,u,d,t){ return n+": Postovani, vasa narudzba ("+u+") je stigla i mozete je preuzeti do "+d+". Hvala!"; },
+      rows:[["#2041","Hana B.","061 ••• 551","+1","sent"],["#2042","Zijad K.","062 ••• 318","+1","back"],["#2045","Amela S.","063 ••• 902","+2","wait"],["#2047","Edin H.","061 ••• 120","+3","wait"]]
+    },
+    vet: {
+      label:"Veterinar", eyebrow:"SMS podsjetnik za vakcinaciju",
+      title:'Vlasnik ljubimca dobije SMS prije vakcinacije <em>i dođe baš kod vas.</em>',
+      lead:"Nakon pregleda upišete datum sljedeće vakcinacije i broj vlasnika. Par dana ranije stiže SMS s nazivom vaše ambulante.",
+      unit:"Ljubimac", unitPh:"npr. Rex (pas)", th:"Ljubimac", date:"Sljedeća vakcinacija", thDate:"Vakcinacija",
+      k1l:"vakcinacija ovaj mjesec", k3l:"vratilo se na vakcinaciju", when:"SMS ide automatski 7 i 2 dana prije termina.",
+      def:"Vaša ambulanta", k:[96,91,64],
+      sms:function(n,u,d,t){ return n+": Postovani, "+u+" ima zakazanu vakcinaciju "+d+". Za termin pozovite "+t+". Hvala!"; },
+      rows:[["Rex (pas)","Amir H.","061 ••• 210","+3","sent"],["Mici (mačka)","Ena S.","062 ••• 455","+5","back"],["Bobi (pas)","Tarik M.","063 ••• 811","+9","wait"],["Luna (mačka)","Ajla K.","061 ••• 377","+14","wait"]]
+    }
+  };
+
+  var mode = (qs.get("m")||"auto").toLowerCase(); if(!MODES[mode]) mode="auto";
+  var rows = [];
+  var $ = function(id){ return document.getElementById(id); };
+
+  function fmt(d){ var dd=String(d.getDate()).padStart(2,"0"), mm=String(d.getMonth()+1).padStart(2,"0"); return dd+"."+mm+"."+d.getFullYear()+"."; }
+  function addDays(n){ var d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return d; }
+  function sender(){ return bizName || MODES[mode].def; }
+  function tel(){ return bizTel || "03X XXX XXX"; }
+  function ascii(s){ return s.replace(/[čć]/g,"c").replace(/[ČĆ]/g,"C").replace(/š/g,"s").replace(/Š/g,"S").replace(/ž/g,"z").replace(/Ž/g,"Z").replace(/đ/g,"dj").replace(/Đ/g,"Dj"); }
+
+  function countUp(el, to){
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(reduce){ el.textContent=to; return; }
+    var t0=null, dur=700;
+    function step(ts){ if(!t0) t0=ts; var p=Math.min(1,(ts-t0)/dur); el.textContent=Math.round(to*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+
+  function renderModes(){
+    var box=$("modes"); box.innerHTML="";
+    Object.keys(MODES).forEach(function(k){
+      var b=document.createElement("button"); b.type="button"; b.className="mode"; b.textContent=MODES[k].label;
+      b.setAttribute("aria-pressed", String(k===mode));
+      b.addEventListener("click", function(){ mode=k; var u=new URL(location.href); u.searchParams.set("m",k); history.replaceState(null,"",u); apply(); });
+      box.appendChild(b);
+    });
+  }
+
+  function renderRows(highlightFirst){
+    var M=MODES[mode], tb=$("rows"); tb.innerHTML="";
+    rows.forEach(function(r,i){
+      var tr=document.createElement("tr"); if(highlightFirst && i===0) tr.className="new";
+      var st = r[4]==="sent"?'<span class="chip sent">SMS poslan</span>': r[4]==="back"?'<span class="chip back">Vratio se</span>':'<span class="chip wait">Zakazano</span>';
+      tr.innerHTML='<td class="mono"></td><td></td><td class="mono"></td><td></td><td>'+st+'</td>';
+      tr.children[0].textContent=r[0]; tr.children[1].textContent=r[1]; tr.children[2].textContent=r[2]; tr.children[3].textContent=r[3];
+      tb.appendChild(tr);
+    });
+    $("countTxt").textContent = rows.length+" u narednih 30 dana";
+  }
+
+  function updateSms(unit, dateStr){
+    var M=MODES[mode];
+    var u = unit || (rows[0] && rows[0][0]) || "—";
+    var d = dateStr || (rows[0] && rows[0][3]) || fmt(addDays(14));
+    var text = ascii(M.sms(sender(), u, String(d).replace(/\.$/,""), tel()));
+    $("sms").textContent = text;
+    var parts = text.length<=160?1:Math.ceil(text.length/153);
+    $("counter").textContent = text.length+" znakova · "+parts+" SMS · bez kvačica radi cijene";
+    var s=sender(); $("senderName").textContent=s; $("avatar").textContent=(s.trim()[0]||"P").toUpperCase();
+  }
+
+  function apply(){
+    var M=MODES[mode];
+    renderModes();
+    $("eyebrow").textContent = M.eyebrow + (bizName? " · "+bizName : "");
+    $("title").innerHTML = M.title;
+    $("lead").textContent = M.lead;
+    $("lUnit").textContent=M.unit; $("fUnit").placeholder=M.unitPh; $("thUnit").textContent=M.th;
+    $("lDate").textContent=M.date; $("thDate").textContent=M.thDate;
+    $("k1l").textContent=M.k1l; $("k3l").textContent=M.k3l; $("whenTxt").textContent=M.when;
+    rows = M.rows.map(function(r){ var d=addDays(parseInt(r[3],10)); return [r[0],r[1],r[2],fmt(d),r[4]]; });
+    renderRows(false);
+    countUp($("k1"),M.k[0]); countUp($("k2"),M.k[1]); countUp($("k3"),M.k[2]);
+    $("reply").hidden = true;
+    updateSms();
+    document.title = M.label+" · SMS podsjetnik — demo | DigitalAdvero";
+  }
+
+  $("fDate").value = (function(){ var d=addDays(20); return d.toISOString().slice(0,10); })();
+  ["fUnit","fDate"].forEach(function(id){ $(id).addEventListener("input", function(){
+    var v=$("fDate").value; var ds = v? fmt(new Date(v+"T12:00:00")) : "";
+    updateSms(clean($("fUnit").value,40), ds);
+  }); });
+
+  $("addForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var unit=clean($("fUnit").value,40), name=clean($("fName").value,30), ph=clean($("fPhone").value,20), v=$("fDate").value;
+    if(!unit||!name||!ph||!v) return;
+    var digits=ph.replace(/\D/g,""); var masked = digits.length>=6 ? digits.slice(0,3)+" ••• "+digits.slice(-3) : ph;
+    var ds=fmt(new Date(v+"T12:00:00"));
+    rows.unshift([unit,name,masked,ds,"wait"]);
+    renderRows(true); updateSms(unit, ds);
+    setTimeout(function(){ $("reply").hidden=false; }, 1400);
+    e.target.reset(); $("fDate").value=v;
+  });
+
+  var now=new Date(); $("clock").textContent=now.getHours()+":"+String(now.getMinutes()).padStart(2,"0");
+  apply();
+})();
+</script>
+</body>
+</html>

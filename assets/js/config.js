@@ -9,10 +9,10 @@
    ========================================================================= */
 window.DIGITALADVERO_CONFIG = {
   /* E-mail adresa za upite, npr. "info@vasadomena.ba" */
-  email: "",
+  email: "digitaladvero@gmail.com",
 
   /* Telefon onako kako želite da se prikazuje, npr. "+387 6X XXX XXX" */
-  phone: "",
+  phone: "+387 62 810 036",
 
   /* WhatsApp broj u međunarodnom formatu, samo cifre, npr. "3876XXXXXXX" */
   whatsapp: "",
@@ -21,17 +21,17 @@ window.DIGITALADVERO_CONFIG = {
   viber: "",
 
   /* Grad / adresa, npr. "Sarajevo, Bosna i Hercegovina" */
-  location: "",
+  location: "Sarajevo, Bosna i Hercegovina",
 
   /* Radno vrijeme, npr. "Pon – Pet, 09:00 – 17:00" */
   workingHours: "",
 
   /* Link na vašu postojeću web stranicu, npr. "https://www.vasadomena.ba" */
-  website: "",
+  website: "https://digitaladvero.com",
 
   /* Društvene mreže — puni linkovi, npr. "https://www.instagram.com/vas.profil" */
   social: {
-    instagram: "",
+    instagram: "https://www.instagram.com/digitaladvero.ba",
     facebook: "",
     linkedin: "",
     tiktok: "",
