@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR meni — demo | DigitalAdvero</title>
+<meta name="description" content="Demo digitalnog QR menija za restorane i kafiće: fotografije jela, tri jezika i cijene koje mijenjate s mobitela. DigitalAdvero.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="da-logo.png" type="image/png">
+<link rel="preconnect" href="https://images.pexels.com">
+<style>
+@font-face{font-family:"Young Serif";src:url("fonts/young-serif-latin-ext-400-normal.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Young Serif";src:url("fonts/young-serif-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Geist";src:url("../../assets/fonts/geist-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Geist";src:url("../../assets/fonts/geist-latin-ext-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+:root{
+  --paper:#ffffff; --ink:#1b1814; --smoke:#6b645c; --line:#e9e4dd; --wash:#f4f2ef;
+  --accent:#a4161a; --accent-soft:#f7e8e7;
+  --display:"Young Serif", Georgia, "Times New Roman", serif;
+  --text:"Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bar:56px;
+}
+body[data-variant="kafic"]{ --accent:#22604f; --accent-soft:#e5efec; }
+body[data-variant="pizzeria"]{ --accent:#b42318; --accent-soft:#fbe9e6; }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0}
+body{font-family:var(--text);color:var(--ink);background:var(--paper);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ---------- top bar (DigitalAdvero) ---------- */
+.bar{position:sticky;top:0;z-index:30;height:var(--bar);display:flex;align-items:center;gap:14px;padding:0 20px;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:650;letter-spacing:-.2px;font-size:15px;white-space:nowrap}
+.brand img{width:26px;height:26px;border-radius:7px}
+.bar-note{margin:0 0 0 auto;font-size:13.5px;color:var(--smoke);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bar-note strong{color:var(--ink);font-weight:600}
+.bar-link{font-size:13.5px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.bar-link:hover{border-color:var(--ink)}
+
+/* ---------- page layout ---------- */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-areas:"pitch table";min-height:calc(100vh - var(--bar))}
+.pitch{grid-area:pitch;padding:56px clamp(24px,5vw,72px) 48px;max-width:640px;justify-self:end;width:100%}
+.table{grid-area:table;position:relative;overflow:hidden;overflow:clip;background:#2b241e;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:36px 24px 40px}
+.table-bg{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(7px) brightness(.48) saturate(1.1);transform:scale(1.04)}
+.table-bg{z-index:0}
+
+/* ---------- pitch ---------- */
+.for{margin:0 0 14px;font-size:14.5px;color:var(--smoke)}
+.for strong{color:var(--ink);font-weight:600}
+.pitch h1{margin:0;font-size:clamp(34px,3.6vw,48px);line-height:1.04;letter-spacing:-.035em;font-weight:650;max-width:15ch}
+.lead{margin:18px 0 0;font-size:17px;line-height:1.55;color:#433d37;max-width:52ch}
+.pitch h2{margin:40px 0 12px;font-size:18px;letter-spacing:-.01em;font-weight:650}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:12px;max-width:52ch}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;font-size:15.5px;color:#433d37}
+.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:13.5px;font-weight:650;color:var(--ink);margin-top:-2px}
+.steps strong{color:var(--ink);font-weight:600}
+.gets{margin:0;padding:0 0 0 18px;display:grid;gap:8px;max-width:52ch;color:#433d37;font-size:15.5px}
+.gets li::marker{color:var(--accent)}
+.cta{margin-top:40px;padding:22px;border-radius:18px;background:var(--wash)}
+.cta p{margin:0 0 14px;font-size:16px;font-weight:600;letter-spacing:-.01em;max-width:40ch}
+.cta-b{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:15px;border:0;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.fine{margin:22px 0 0;font-size:12.5px;color:var(--smoke);max-width:56ch}
+
+/* ---------- table tent with live QR (the one bold object) ---------- */
+.tent-row{display:flex;align-items:flex-end;gap:22px;margin-top:34px}
+.tent{position:relative;width:212px;flex:none;background:#fff;border-radius:6px 6px 3px 3px;padding:0 18px 18px;text-align:center;box-shadow:0 1px 0 rgba(0,0,0,.04),0 18px 30px -12px rgba(40,25,15,.35),0 2px 6px rgba(40,25,15,.12);transform:perspective(900px) rotateY(9deg) rotateX(2deg);transform-origin:left bottom}
+.tent::after{content:"";position:absolute;left:8px;right:-6px;bottom:-14px;height:16px;background:radial-gradient(closest-side,rgba(40,25,15,.28),transparent);filter:blur(2px);z-index:-1}
+.tent .cilim{width:calc(100% + 36px);margin:0 -18px 14px;clip-path:inset(0 round 6px 6px 0 0)}
+.tent-name{font-family:var(--display);font-size:22px;line-height:1.1;margin:4px 0 2px;overflow-wrap:anywhere}
+.tent-sub{font-size:12px;color:var(--smoke);margin:0 0 12px}
+.qr{width:150px;height:150px;margin:0 auto;display:block}
+.qr rect.on{fill:var(--ink)}
+.tent-cap{margin:12px 0 0;font-size:13px;font-weight:600}
+.tent-langs{margin:3px 0 0;font-size:11.5px;color:var(--smoke)}
+.scan-hint{margin:0;font-size:14px;color:var(--smoke);max-width:24ch;padding-bottom:10px}
+.scan-hint strong{color:var(--ink);font-weight:600}
+
+/* ćilim band: small woven pattern, drawn in SVG so it follows the accent colour */
+.cilim{display:block;width:100%;height:14px}
+.cilim .d1{fill:var(--accent)} .cilim .d2{fill:var(--ink)} .cilim .ln{fill:var(--ink)}
+
+/* ---------- phone ---------- */
+.device{width:392px;height:min(812px,calc(100vh - var(--bar) - 110px));min-height:600px;border-radius:56px;background:#141210;padding:11px;box-shadow:0 0 0 1.5px #3a332c inset,0 40px 80px -20px rgba(0,0,0,.6),0 10px 30px rgba(0,0,0,.35)}
+.screen{position:relative;width:100%;height:100%;border-radius:46px;overflow:hidden auto;background:var(--paper);scrollbar-width:none;overscroll-behavior:contain}
+.screen::-webkit-scrollbar{display:none}
+.device{position:sticky;top:calc(var(--bar) + 36px);z-index:1}
+.sbar{position:absolute;left:11px;right:11px;top:11px;height:50px;border-radius:46px 46px 0 0;z-index:25;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 30px;color:#fff;font-size:14px;font-weight:600;pointer-events:none;transition:background-color .2s,color .2s}
+.sbar.solid{background:#fff;color:var(--ink)}
+.sbar .isl{width:104px;height:30px;border-radius:20px;background:#0c0b0a}
+.sbar .ic{justify-self:end;display:flex;gap:5px;align-items:center}
+.sbar svg{display:block}
+.device-note{position:relative;z-index:1;margin:18px 0 0;color:rgba(255,255,255,.82);font-size:13.5px;text-align:center}
+
+/* ---------- the guest menu ---------- */
+.menu{position:relative;background:var(--paper);min-height:100%}
+.hero{position:relative;height:282px;background:#3a2f27;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,0) 34%,rgba(0,0,0,.08) 55%,rgba(18,12,8,.78) 100%)}
+.hero-text{position:absolute;left:20px;right:20px;bottom:18px;z-index:1;color:#fff}
+.r-name{font-family:var(--display);font-weight:400;font-size:34px;line-height:1.02;margin:0;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:anywhere}
+.r-sub{margin:6px 0 0;font-size:14px;opacity:.9}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 6px}
+.langs{display:inline-flex;padding:3px;border-radius:999px;background:var(--wash)}
+.langs button{border:0;background:transparent;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--smoke);cursor:pointer;min-width:42px}
+.langs button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.pill svg{width:15px;height:15px}
+.wifi{margin:8px 16px 4px;padding:14px;border-radius:14px;background:var(--wash);font-size:14px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center}
+.wifi dt{color:var(--smoke)} .wifi dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.wifi .copy{grid-column:1/-1;justify-self:start;margin-top:8px}
+.cats{position:sticky;top:50px;z-index:10;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:#fff;border-bottom:1px solid transparent;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats.stuck{border-bottom-color:var(--line)}
+.cats button{flex:none;border:0;background:var(--wash);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;color:#4a443e;cursor:pointer;white-space:nowrap}
+.cats button[aria-current="true"]{background:var(--ink);color:#fff}
+.special{margin:10px 16px 4px}
+.special .ph{position:relative;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:#d9cfc4}
+.special .ph img{width:100%;height:100%;object-fit:cover}
+.special .tag{display:inline-block;margin:12px 0 0;font-size:13px;font-weight:650;color:var(--accent)}
+.special h3{font-family:var(--display);font-weight:400;font-size:23px;line-height:1.15;margin:2px 0 4px}
+.special p{margin:0;color:var(--smoke);font-size:14px;line-height:1.45}
+.special .price{margin-top:8px}
+.sec{padding:20px 16px 6px;scroll-margin-top:104px}
+.sec h2{font-family:var(--display);font-weight:400;font-size:25px;line-height:1.1;margin:0 0 4px;letter-spacing:-.005em}
+.item{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item.has-img{grid-template-columns:minmax(0,1fr) 88px}
+.item h3{margin:0;font-size:16px;line-height:1.3;font-weight:620;letter-spacing:-.005em}
+.item p{margin:3px 0 0;font-size:13.5px;line-height:1.45;color:var(--smoke)}
+.price{display:block;margin-top:6px;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+.price small{font-size:12.5px;font-weight:600;color:var(--smoke)}
+.thumb{width:88px;height:88px;border-radius:14px;overflow:hidden;background:#e7dfd6;align-self:start}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.item.out h3,.item.out .price{color:#9c958d}
+.item.out .thumb img{filter:grayscale(1);opacity:.6}
+.out-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:650;vertical-align:2px}
+.noimg img{visibility:hidden}
+.m-foot{margin:18px 16px 0;padding:18px 0 28px;border-top:1px solid var(--line);font-size:13.5px;color:var(--smoke);display:grid;gap:10px}
+.m-foot p{margin:0}
+.m-foot .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.m-foot .note{font-size:12.5px;color:var(--accent);min-height:1em}
+.m-sign{font-family:var(--display);color:var(--ink);font-size:17px;margin-top:6px}
+
+/* ---------- small screens: the menu is the page ---------- */
+@media (max-width:979px){
+  .stage{display:block}
+  .table{background:none;padding:0;display:block}
+  .table-bg,.device-note,.sbar{display:none}
+  .device{position:static;width:auto;height:auto;min-height:0;border-radius:0;background:none;padding:0;box-shadow:none}
+  .screen{height:auto;border-radius:0;overflow:visible}
+  .cats{top:var(--bar)}
+  .sec{scroll-margin-top:calc(var(--bar) + 58px)}
+  .hero{height:min(78vw,360px)}
+  .r-name{font-size:clamp(32px,9vw,40px)}
+  .pitch{max-width:none;padding:44px 20px 40px;border-top:10px solid var(--wash);margin-top:8px}
+  .pitch h1{font-size:clamp(30px,8.4vw,40px)}
+  .tent{transform:none}
+  .scan-hint{display:none}
+}
+@media (max-width:640px){ .brand-t{display:none} .bar{gap:10px;padding:0 14px} }
+@media (max-width:379px){ .item.has-img{grid-template-columns:minmax(0,1fr) 76px} .thumb{width:76px;height:76px} }
+@media (prefers-reduced-motion:no-preference){
+  .qr rect.on{animation:dot .5s ease both;animation-delay:calc(var(--d) * 1ms)}
+  @keyframes dot{from{opacity:0}to{opacity:1}}
+  .menu.swap .sec,.menu.swap .special{animation:fade .28s ease both}
+  @keyframes fade{from{opacity:.25}to{opacity:1}}
+}
+</style>
+</head>
+<body data-variant="restoran">
+
+<header class="bar">
+  <a class="brand" href="https://digitaladvero.com" aria-label="DigitalAdvero početna"><img src="da-logo.png" alt="" width="26" height="26"><span class="brand-t">DigitalAdvero</span></a>
+  <p class="bar-note">Demo za <strong id="barName">vaš restoran</strong></p>
+  <a class="bar-link" href="#kako">Kako radi</a>
+</header>
+
+<main class="stage">
+  <section class="table" aria-label="Meni na telefonu gosta">
+    <img class="table-bg" alt="" src="https://images.pexels.com/photos/38525932/pexels-photo-38525932.jpeg?auto=compress&cs=tinysrgb&w=1400" onerror="this.remove()">
+    <div class="device">
+      <div class="sbar" id="sbar" aria-hidden="true"><span id="clock">9:41</span><span class="isl"></span><span class="ic"><svg width="18" height="11" viewBox="0 0 18 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="2.5" width="3" height="8.5" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1"/></svg><svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.5" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><rect x="23" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".45"/></svg></span></div>
+      <div class="screen" id="screen">
+        <div class="menu" id="menu">
+          <div class="hero"><img id="heroImg" alt="" width="780" height="564" fetchpriority="high"><div class="hero-text"><h2 class="r-name" id="rName"></h2><p class="r-sub" id="rSub"></p></div></div>
+          <svg class="cilim" aria-hidden="true" preserveAspectRatio="none"><defs><pattern id="cilimP" width="28" height="14" patternUnits="userSpaceOnUse"><rect class="ln" x="0" y="0" width="28" height="1.4"/><rect class="ln" x="0" y="12.6" width="28" height="1.4"/><path class="d1" d="M7 2.6 12 7 7 11.4 2 7Z"/><path class="d2" d="M21 4.8 23.2 7 21 9.2 18.8 7Z"/><path class="d2" d="M14 6.2 14.8 7 14 7.8 13.2 7Z"/><path class="d2" d="M0 6.2 .8 7 0 7.8-.8 7Z"/><path class="d2" d="M28 6.2 28.8 7 28 7.8 27.2 7Z"/></pattern></defs><rect width="100%" height="14" fill="#fff"/><rect width="100%" height="14" fill="url(#cilimP)"/></svg>
+          <div class="tools">
+            <div class="langs" role="group" id="langs"><button type="button" data-l="bs" aria-pressed="true">BS</button><button type="button" data-l="en" aria-pressed="false">EN</button><button type="button" data-l="de" aria-pressed="false">DE</button></div>
+            <button type="button" class="pill" id="wifiBtn" aria-expanded="false" aria-controls="wifi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>Wi-Fi</button>
+          </div>
+          <dl class="wifi" id="wifi" hidden><dt id="wNet"></dt><dd id="wNetV"></dd><dt id="wPass"></dt><dd id="wPassV"></dd><button type="button" class="pill copy" id="copyBtn"></button></dl>
+          <nav class="cats" id="cats" aria-label="Kategorije"></nav>
+          <div class="special" id="special"></div>
+          <div id="sections"></div>
+          <footer class="m-foot" id="mfoot">
+            <p id="fUpdated"></p>
+            <p id="fAllergens"></p>
+            <p id="fPrices"></p>
+            <div class="row"><button type="button" class="pill" id="reviewBtn"></button><a class="pill" id="takeaway" hidden></a></div>
+            <p class="note" id="footNote" role="status"></p>
+            <p class="m-sign" id="fSign"></p>
+          </footer>
+        </div>
+      </div>
+    </div>
+    <p class="device-note">Ovako gost vidi meni na svom telefonu. Probajte: promijenite jezik ili otvorite Wi-Fi.</p>
+  </section>
+
+  <section class="pitch" id="kako" aria-labelledby="h1">
+    <p class="for" id="forLine">Demo QR menija</p>
+    <h1 id="h1">Gost skenira kod na stolu i meni je otvoren.</h1>
+    <p class="lead">Bez aplikacije i bez čekanja da konobar donese meni. Gost vidi fotografije jela i bira jezik, a vi cijene i ponudu mijenjate s mobitela, bez ponovnog štampanja.</p>
+
+    <div class="tent-row">
+      <figure class="tent" aria-label="Stalak za sto s QR kodom">
+        <svg class="cilim" aria-hidden="true" preserveAspectRatio="none"><rect width="100%" height="14" fill="#fff"/><rect width="100%" height="14" fill="url(#cilimP)"/></svg>
+        <p class="tent-name" id="tentName"></p>
+        <p class="tent-sub">Meni</p>
+        <svg class="qr" id="qr" role="img" aria-label="QR kod koji otvara ovaj demo meni"></svg>
+        <p class="tent-cap">Skenirajte za meni</p>
+        <p class="tent-langs">Bosanski, English, Deutsch</p>
+      </figure>
+      <p class="scan-hint"><strong>Probajte odmah.</strong> Skenirajte kod kamerom telefona i ovaj meni će se otvoriti kod vas.</p>
+    </div>
+
+    <h2>Kako radi</h2>
+    <ol class="steps">
+      <li><span><strong>Gost skenira kod</strong> na stolu, šanku ili vratima.</span></li>
+      <li><span><strong>Meni se otvori za sekundu</strong>, na bosanskom, engleskom ili njemačkom.</span></li>
+      <li><span><strong>Vi mijenjate meni s mobitela.</strong> Nova cijena, novo jelo ili „danas nema“ odmah se vide.</span></li>
+    </ol>
+
+    <h2>Šta dobijate</h2>
+    <ul class="gets">
+      <li>Meni s vašim jelima, cijenama i fotografijama, u bojama vašeg lokala.</li>
+      <li>Stalke za stolove s QR kodom, spremne za štampu.</li>
+      <li>Wi-Fi lozinku, broj za narudžbe i link za Google recenzije u istom meniju.</li>
+      <li>Isti kod može voditi i na rezervacije ili narudžbe za van.</li>
+    </ul>
+
+    <div class="cta">
+      <p>Pošaljite nam fotografiju trenutnog menija i napravit ćemo vašu verziju.</p>
+      <div class="cta-b"><a class="btn" href="tel:+38762810036">Pozovite 062 810 036</a><a class="btn ghost" id="mailCta" href="mailto:digitaladvero@gmail.com">Pošaljite meni emailom</a></div>
+    </div>
+    <p class="fine">Jela, cijene i Wi-Fi podaci u ovom demu su primjer. Fotografije jela: Pexels.</p>
+  </section>
+</main>
+
+<script src="qrcode.js"></script>
+<script>
+(function(){
+"use strict";
+var qs = new URLSearchParams(location.search);
+function clean(s, max){ return (s || "").replace(/[<>{}\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, max); }
+var NAME = clean(qs.get("n"), 40), TOWN = clean(qs.get("g"), 24), TEL = clean(qs.get("t"), 20).replace(/[^\d +\/-]/g, "");
+var variant = (qs.get("v") || "").toLowerCase();
+if (!/^(restoran|kafic|pizzeria)$/.test(variant)){
+  var low = NAME.toLowerCase();
+  variant = /pizz/.test(low) ? "pizzeria" : (/caff|cafe|kafić|kafic|kafana|bar\b|slastičar|slasticar|coffee|kafeterij/.test(low) ? "kafic" : "restoran");
+}
+document.body.setAttribute("data-variant", variant);
+
+function px(id, w, h){ return "https://images.pexels.com/photos/" + id + "/pexels-photo-" + id + ".jpeg?auto=compress&cs=tinysrgb&w=" + w + (h ? "&h=" + h + "&fit=crop" : ""); }
+function T(bs, en, de){ return { bs: bs, en: en || bs, de: de || en || bs }; }
+
+var UI = {
+  special: T("Danas preporučujemo", "Recommended today", "Heute empfohlen"),
+  out: T("Danas nema", "Sold out today", "Heute aus"),
+  updated: T("Meni ažuriran danas u 09:12.", "Menu updated today at 09:12.", "Speisekarte heute um 09:12 aktualisiert."),
+  allergens: T("Za alergene i sastojke pitajte osoblje.", "Ask our staff about allergens and ingredients.", "Fragen Sie unser Personal nach Allergenen und Zutaten."),
+  prices: T("Cijene su u KM, PDV je uključen.", "Prices in KM (BAM), VAT included.", "Preise in KM (BAM), inkl. MwSt."),
+  review: T("Ocijenite nas na Googleu", "Review us on Google", "Bewerten Sie uns auf Google"),
+  takeaway: T("Narudžba za van", "Takeaway", "Zum Mitnehmen"),
+  net: T("Mreža", "Network", "Netzwerk"),
+  pass: T("Lozinka", "Password", "Passwort"),
+  copy: T("Kopiraj lozinku", "Copy password", "Passwort kopieren"),
+  copied: T("Kopirano", "Copied", "Kopiert"),
+  langs: T("Jezik", "Language", "Sprache"),
+  cats: T("Kategorije", "Categories", "Kategorien"),
+  thanks: T("Hvala i prijatno!", "Thank you, enjoy your meal!", "Danke und guten Appetit!")
+};
+var REVIEW_NOTE = "U vašem meniju ovo dugme vodi na vašu Google stranicu za recenzije.";
+
+var MENUS = {
+  restoran: {
+    def: "Vaš restoran", hero: 4162803, heroAlt: T("Ćevapi na žaru", "Ćevapi on the grill", "Ćevapi auf dem Grill"),
+    sub: T("Roštilj i domaća jela", "Grill and home cooking", "Grill und Hausmannskost"),
+    special: { img: 16014262, n: T("Mješano meso za dvoje", "Mixed grill for two", "Grillteller für zwei"), p: "36,00",
+      d: T("Ćevapi, pljeskavica, piletina i sudžuk, uz pomfrit, lepinju i kajmak.", "Ćevapi, pljeskavica, chicken and sudžuk with fries, flatbread and kajmak.", "Ćevapi, Pljeskavica, Hähnchen und Sudžuk mit Pommes, Fladenbrot und Kajmak.") },
+    cats: [
+      { n: T("Roštilj", "Grill", "Vom Grill"), items: [
+        { img: 6920656, n: T("Ćevapi, 10 komada", "Ćevapi, 10 pieces", "Ćevapi, 10 Stück"), p: "10,00",
+          d: T("U somunu, s lukom i kajmakom po želji. Pola porcije 6,00 KM.", "In somun flatbread with onion, kajmak on request. Half portion 6.00 KM.", "Im Somun-Fladenbrot mit Zwiebeln, Kajmak auf Wunsch. Halbe Portion 6,00 KM.") },
+        { img: 20723487, n: T("Pljeskavica s kajmakom", "Pljeskavica with kajmak", "Pljeskavica mit Kajmak"), p: "9,00",
+          d: T("Punjena kajmakom, u somunu.", "Stuffed with kajmak, in somun flatbread.", "Mit Kajmak gefüllt, im Somun-Fladenbrot.") },
+        { img: 21558632, n: T("Ražnjići", "Veal skewers", "Kalbsspieße"), p: "12,00",
+          d: T("Teletina na žaru, sezonska salata i ajvar.", "Grilled veal, seasonal salad and ajvar.", "Kalbfleisch vom Grill, Saisonsalat und Ajvar.") },
+        { n: T("Pileći file na žaru", "Grilled chicken fillet", "Hähnchenfilet vom Grill"), p: "11,00",
+          d: T("Uz grilovano povrće.", "With grilled vegetables.", "Mit gegrilltem Gemüse.") },
+        { n: T("Sudžuk na žaru", "Grilled sudžuk", "Sudžuk vom Grill"), p: "8,00",
+          d: T("Domaći goveđi sudžuk i lepinja.", "Homemade beef sausage with flatbread.", "Hausgemachte Rindswurst mit Fladenbrot.") }
+      ]},
+      { n: T("Domaća jela", "Home cooking", "Hausmannskost"), items: [
+        { n: T("Begova čorba", "Begova soup", "Begova-Suppe"), p: "6,00",
+          d: T("Piletina, bamija i povrće.", "Chicken, okra and vegetables.", "Huhn, Okra und Gemüse.") },
+        { n: T("Bosanski lonac", "Bosnian pot", "Bosnischer Topf"), p: "9,00",
+          d: T("Teletina i povrće, kuhano polako.", "Veal and vegetables, slow-cooked.", "Kalbfleisch und Gemüse, langsam geschmort.") },
+        { out: true, n: T("Sarma", "Sarma (cabbage rolls)", "Sarma (Kohlrouladen)"), p: "9,00",
+          d: T("Kiseli kupus punjen mesom i rižom.", "Sour cabbage leaves filled with meat and rice.", "Sauerkrautblätter mit Fleisch und Reis gefüllt.") },
+        { n: T("Klepe s jogurtom", "Klepe with yogurt", "Klepe mit Joghurt"), p: "8,00",
+          d: T("Tijesto punjeno mesom, jogurt i bijeli luk.", "Meat dumplings with garlic yogurt.", "Teigtaschen mit Fleisch und Knoblauchjoghurt.") }
+      ]},
+      { n: T("Salate", "Salads", "Salate"), items: [
+        { img: 34293330, n: T("Sezonska salata sa sirom", "Seasonal salad with cheese", "Saisonsalat mit Käse"), p: "5,00",
+          d: T("Paradajz, krastavac, paprika i luk.", "Tomato, cucumber, pepper and onion.", "Tomate, Gurke, Paprika und Zwiebel.") },
+        { n: T("Kupus salata", "Cabbage salad", "Krautsalat"), p: "3,00",
+          d: T("Svježe ribani kupus, ulje i sirće.", "Freshly shredded, with oil and vinegar.", "Frisch gehobelt, mit Öl und Essig.") }
+      ]},
+      { n: T("Deserti", "Desserts", "Desserts"), items: [
+        { img: 10038711, n: T("Baklava", "Baklava", "Baklava"), p: "4,00",
+          d: T("Domaća, s orasima.", "Homemade, with walnuts.", "Hausgemacht, mit Walnüssen.") },
+        { n: T("Tufahija", "Tufahija", "Tufahija"), p: "4,00",
+          d: T("Jabuka punjena orasima, sa šlagom.", "Poached apple filled with walnuts, with whipped cream.", "Pochierter Apfel mit Walnussfüllung und Sahne.") }
+      ]},
+      { n: T("Pića", "Drinks", "Getränke"), items: [
+        { img: 29056089, n: T("Bosanska kafa", "Bosnian coffee", "Bosnischer Kaffee"), p: "2,50",
+          d: T("U džezvi, uz rahat-lokum.", "Served in a džezva with Turkish delight.", "In der Džezva serviert, mit Lokum.") },
+        { img: 5947105, n: T("Domaća limunada", "Homemade lemonade", "Hausgemachte Limonade"), p: "3,50",
+          d: T("Svježi limun i menta.", "Fresh lemon and mint.", "Frische Zitrone und Minze.") },
+        { n: T("Jogurt 0,25 l", "Yogurt drink 0.25 l", "Joghurtdrink 0,25 l"), p: "1,50",
+          d: T("Klasika uz ćevape.", "The classic with ćevapi.", "Der Klassiker zu Ćevapi.") },
+        { n: T("Coca-Cola 0,25 l", "Coca-Cola 0.25 l", "Coca-Cola 0,25 l"), p: "3,00" },
+        { n: T("Mineralna voda 0,25 l", "Sparkling water 0.25 l", "Mineralwasser 0,25 l"), p: "2,50" }
+      ]}
+    ]
+  },
+  kafic: {
+    def: "Vaš kafić", hero: 30707443, heroAlt: T("Cappuccino na stolu", "Cappuccino on the table", "Cappuccino auf dem Tisch"),
+    sub: T("Kafa, kolači i doručak", "Coffee, cakes and breakfast", "Kaffee, Kuchen und Frühstück"),
+    special: { img: 2102818, n: T("Bosanska kafa i baklava", "Bosnian coffee and baklava", "Bosnischer Kaffee und Baklava"), p: "5,50",
+      d: T("Kafa u džezvi i domaća baklava s orasima.", "Coffee in a džezva with homemade walnut baklava.", "Kaffee in der Džezva mit hausgemachter Walnuss-Baklava.") },
+    cats: [
+      { n: T("Kafa", "Coffee", "Kaffee"), items: [
+        { n: T("Espresso", "Espresso", "Espresso"), p: "2,00", d: T("Od svježe mljevenog zrna.", "From freshly ground beans.", "Aus frisch gemahlenen Bohnen.") },
+        { img: 15076694, n: T("Cappuccino", "Cappuccino", "Cappuccino"), p: "3,00", d: T("Espresso, mlijeko i gusta pjena.", "Espresso, milk and thick foam.", "Espresso, Milch und dichter Schaum.") },
+        { img: 29056089, n: T("Bosanska kafa", "Bosnian coffee", "Bosnischer Kaffee"), p: "2,50", d: T("U džezvi, uz rahat-lokum.", "Served in a džezva with Turkish delight.", "In der Džezva serviert, mit Lokum.") },
+        { n: T("Ledena kafa", "Iced coffee", "Eiskaffee"), p: "4,50", d: T("Espresso, mlijeko i sladoled od vanile.", "Espresso, milk and vanilla ice cream.", "Espresso, Milch und Vanilleeis.") }
+      ]},
+      { n: T("Napici", "Drinks", "Getränke"), items: [
+        { img: 33107436, n: T("Domaća limunada", "Homemade lemonade", "Hausgemachte Limonade"), p: "3,50", d: T("Svježi limun, menta i led.", "Fresh lemon, mint and ice.", "Frische Zitrone, Minze und Eis.") },
+        { n: T("Cijeđena narandža", "Fresh orange juice", "Frisch gepresster Orangensaft"), p: "4,50" },
+        { n: T("Čaj po izboru", "Tea, your choice", "Tee nach Wahl"), p: "2,50" },
+        { n: T("Topla čokolada", "Hot chocolate", "Heiße Schokolade"), p: "3,50" }
+      ]},
+      { n: T("Kolači", "Cakes", "Kuchen"), items: [
+        { img: 10038711, n: T("Baklava", "Baklava", "Baklava"), p: "3,50", d: T("Domaća, s orasima.", "Homemade, with walnuts.", "Hausgemacht, mit Walnüssen.") },
+        { img: 33158981, n: T("Kolač dana", "Cake of the day", "Kuchen des Tages"), p: "4,50", d: T("Pitajte šta je danas iz naše kuhinje.", "Ask what is fresh from our kitchen today.", "Fragen Sie, was heute frisch aus unserer Küche kommt.") },
+        { out: true, n: T("Tufahija", "Tufahija", "Tufahija"), p: "4,00", d: T("Jabuka punjena orasima, sa šlagom.", "Poached apple filled with walnuts, with whipped cream.", "Pochierter Apfel mit Walnussfüllung und Sahne.") }
+      ]},
+      { n: T("Doručak", "Breakfast", "Frühstück"), items: [
+        { n: T("Kajgana s kajmakom", "Scrambled eggs with kajmak", "Rührei mit Kajmak"), p: "6,00", d: T("Uz topli somun.", "With warm somun bread.", "Mit warmem Somun-Brot.") },
+        { n: T("Tost sendvič", "Toasted sandwich", "Toast-Sandwich"), p: "4,00", d: T("Pileća šunka i sir.", "Chicken ham and cheese.", "Hähnchenschinken und Käse.") }
+      ]}
+    ]
+  },
+  pizzeria: {
+    def: "Vaša pizzeria", hero: 34380267, heroAlt: T("Pizza iz krušne peći", "Wood-fired pizza", "Pizza aus dem Holzofen"),
+    sub: T("Pizza iz krušne peći i tjestenine", "Wood-fired pizza and pasta", "Pizza aus dem Holzofen und Pasta"),
+    special: { img: 2471171, n: T("Margherita i limunada", "Margherita and lemonade", "Margherita und Limonade"), p: "12,50",
+      d: T("Pizza Margherita od 32 cm i domaća limunada.", "A 32 cm Margherita and a homemade lemonade.", "Pizza Margherita (32 cm) und hausgemachte Limonade.") },
+    cats: [
+      { n: T("Pizze, 32 cm", "Pizza, 32 cm", "Pizza, 32 cm"), items: [
+        { img: 8176833, n: T("Margherita", "Margherita", "Margherita"), p: "10,00", d: T("Pelat, mozzarella i bosiljak.", "Tomato, mozzarella and basil.", "Tomate, Mozzarella und Basilikum.") },
+        { n: T("Capricciosa", "Capricciosa", "Capricciosa"), p: "12,00", d: T("Pileća šunka, gljive i masline.", "Chicken ham, mushrooms and olives.", "Hähnchenschinken, Pilze und Oliven.") },
+        { n: T("Sudžuk", "Sudžuk", "Sudžuk"), p: "12,00", d: T("Domaći goveđi sudžuk, mozzarella i paprika.", "Homemade beef sudžuk, mozzarella and peppers.", "Hausgemachte Sudžuk-Rindswurst, Mozzarella und Paprika.") },
+        { out: true, n: T("Tuna", "Tuna", "Thunfisch"), p: "13,00", d: T("Tuna, crveni luk i masline.", "Tuna, red onion and olives.", "Thunfisch, rote Zwiebel und Oliven.") },
+        { n: T("Vegetariana", "Vegetariana", "Vegetariana"), p: "11,00", d: T("Grilovano povrće i mozzarella.", "Grilled vegetables and mozzarella.", "Gegrilltes Gemüse und Mozzarella.") }
+      ]},
+      { n: T("Tjestenine", "Pasta", "Pasta"), items: [
+        { img: 19062760, n: T("Carbonara", "Carbonara", "Carbonara"), p: "11,00", d: T("S domaćim suhim mesom i parmezanom.", "With Bosnian dried beef and parmesan.", "Mit bosnischem Trockenfleisch und Parmesan.") },
+        { n: T("Bolognese", "Bolognese", "Bolognese"), p: "11,00", d: T("Juneći ragu i parmezan.", "Beef ragù and parmesan.", "Rinderragout und Parmesan.") }
+      ]},
+      { n: T("Salate", "Salads", "Salate"), items: [
+        { img: 30208902, n: T("Sezonska salata", "Seasonal salad", "Saisonsalat"), p: "4,00", d: T("Paradajz, krastavac i luk.", "Tomato, cucumber and onion.", "Tomate, Gurke und Zwiebel.") },
+        { n: T("Cezar salata", "Caesar salad", "Caesar Salat"), p: "9,00", d: T("Piletina, zelena salata, parmezan i kruton.", "Chicken, lettuce, parmesan and croutons.", "Hähnchen, Blattsalat, Parmesan und Croûtons.") }
+      ]},
+      { n: T("Pića", "Drinks", "Getränke"), items: [
+        { img: 5946757, n: T("Domaća limunada", "Homemade lemonade", "Hausgemachte Limonade"), p: "3,50", d: T("Svježi limun i menta.", "Fresh lemon and mint.", "Frische Zitrone und Minze.") },
+        { n: T("Coca-Cola 0,25 l", "Coca-Cola 0.25 l", "Coca-Cola 0,25 l"), p: "3,00" },
+        { n: T("Mineralna voda 0,25 l", "Sparkling water 0.25 l", "Mineralwasser 0,25 l"), p: "2,50" }
+      ]}
+    ]
+  }
+};
+
+var M = MENUS[variant];
+var name = NAME || M.def;
+var lang = "bs";
+var $ = function(id){ return document.getElementById(id); };
+function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function img(id, w, h, alt, lazy){
+  var i = el("img"); i.src = px(id, w * 2, h * 2); i.alt = alt || ""; i.width = w; i.height = h; i.decoding = "async";
+  if (lazy) i.loading = "lazy";
+  i.addEventListener("error", function(){ i.parentNode && i.parentNode.classList.add("noimg"); });
+  return i;
+}
+function fold(s){ return s.replace(/[čć]/g,"c").replace(/[ČĆ]/g,"C").replace(/š/g,"s").replace(/Š/g,"S").replace(/ž/g,"z").replace(/Ž/g,"Z").replace(/đ/g,"dj").replace(/Đ/g,"Dj"); }
+
+/* ---------- static parts ---------- */
+$("barName").textContent = name;
+$("rName").textContent = name;
+$("tentName").textContent = name;
+$("forLine").innerHTML = "";
+$("forLine").appendChild(document.createTextNode(NAME ? "Demo pripremljen za " : "Demo QR menija za restorane i kafiće"));
+if (NAME){ var st = el("strong", null, NAME); $("forLine").appendChild(st); }
+var hero = $("heroImg"); hero.src = px(M.hero, 780, 564); hero.addEventListener("error", function(){ hero.parentNode.classList.add("noimg"); });
+var net = fold(name).replace(/[^A-Za-z0-9]/g, "").slice(0, 16) + "_Gosti";
+$("wNetV").textContent = net; $("wPassV").textContent = "dobrodosli";
+$("mailCta").href = "mailto:digitaladvero@gmail.com?subject=" + encodeURIComponent("QR meni za " + name) +
+  "&body=" + encodeURIComponent("Pozdrav,\n\nšaljem fotografiju našeg menija u prilogu.\n\n" + name + (TEL ? "\nTelefon: " + TEL : ""));
+if (TEL){ var tk = $("takeaway"); tk.hidden = false; tk.href = "tel:" + TEL.replace(/[^\d+]/g, ""); }
+document.title = "QR meni za " + name + " — demo | DigitalAdvero";
+
+/* ---------- render the menu in the chosen language ---------- */
+var sectionsEl = $("sections"), catsEl = $("cats");
+function render(){
+  var L = function(o){ return o[lang]; };
+  document.documentElement.lang = lang === "bs" ? "bs" : lang;
+  $("heroImg").alt = L(M.heroAlt);
+  $("rSub").textContent = L(M.sub) + (TOWN ? ", " + TOWN : "");
+  $("langs").setAttribute("aria-label", L(UI.langs));
+  catsEl.setAttribute("aria-label", L(UI.cats));
+  $("wNet").textContent = L(UI.net); $("wPass").textContent = L(UI.pass); $("copyBtn").textContent = L(UI.copy);
+  $("fUpdated").textContent = L(UI.updated); $("fAllergens").textContent = L(UI.allergens); $("fPrices").textContent = L(UI.prices);
+  $("reviewBtn").textContent = L(UI.review); $("fSign").textContent = L(UI.thanks);
+  if (TEL) $("takeaway").textContent = L(UI.takeaway) + ": " + TEL;
+
+  var sp = $("special"); sp.textContent = "";
+  var ph = el("div", "ph"); ph.appendChild(img(M.special.img, 358, 224, L(M.special.n), false)); sp.appendChild(ph);
+  sp.appendChild(el("span", "tag", L(UI.special)));
+  sp.appendChild(el("h3", null, L(M.special.n)));
+  sp.appendChild(el("p", null, L(M.special.d)));
+  var spp = el("span", "price", M.special.p + " "); spp.appendChild(el("small", null, "KM")); sp.appendChild(spp);
+
+  sectionsEl.textContent = ""; catsEl.textContent = "";
+  M.cats.forEach(function(c, ci){
+    var sec = el("section", "sec"); sec.id = "c" + ci; sec.setAttribute("aria-labelledby", "h" + ci);
+    var h = el("h2", null, L(c.n)); h.id = "h" + ci; sec.appendChild(h);
+    c.items.forEach(function(it){
+      var row = el("article", "item" + (it.img ? " has-img" : "") + (it.out ? " out" : ""));
+      var txt = el("div"), h3 = el("h3", null, L(it.n));
+      if (it.out) h3.appendChild(el("span", "out-tag", L(UI.out)));
+      txt.appendChild(h3);
+      if (it.d) txt.appendChild(el("p", null, L(it.d)));
+      var pr = el("span", "price", it.p + " "); pr.appendChild(el("small", null, "KM")); txt.appendChild(pr);
+      row.appendChild(txt);
+      if (it.img){ var th = el("div", "thumb"); th.appendChild(img(it.img, 88, 88, L(it.n), true)); row.appendChild(th); }
+      sec.appendChild(row);
+    });
+    sectionsEl.appendChild(sec);
+    var b = el("button", null, L(c.n)); b.type = "button"; b.setAttribute("data-t", "c" + ci);
+    b.addEventListener("click", function(){ var t = $("c" + ci); if (t) t.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); setCurrent(ci); });
+    catsEl.appendChild(b);
+  });
+  setCurrent(current);
+}
+var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+var current = 0;
+function setCurrent(i){
+  current = i;
+  Array.prototype.forEach.call(catsEl.children, function(b, bi){
+    if (bi === i){ b.setAttribute("aria-current", "true"); var l = b.offsetLeft - 16; if (catsEl.scrollLeft > l || catsEl.scrollLeft + catsEl.clientWidth < b.offsetLeft + b.offsetWidth) catsEl.scrollTo({ left: Math.max(0, l), behavior: reduce ? "auto" : "smooth" }); }
+    else b.removeAttribute("aria-current");
+  });
+}
+
+/* scroll spy: works for the phone frame (desktop) and the page (mobile) */
+var screenEl = $("screen");
+function scroller(){ return getComputedStyle(screenEl).overflowY === "visible" ? null : screenEl; }
+var sbar = $("sbar");
+function onScroll(){
+  var root = scroller(), top = root ? root.getBoundingClientRect().top + 50 : 56;
+  var line = top + catsEl.offsetHeight + 14, pick = 0;
+  M.cats.forEach(function(c, ci){ var s = $("c" + ci); if (s && s.getBoundingClientRect().top <= line) pick = ci; });
+  if (pick !== current) setCurrent(pick);
+  catsEl.classList.toggle("stuck", catsEl.getBoundingClientRect().top <= top + 1);
+  if (root) sbar.classList.toggle("solid", root.scrollTop > $("menu").querySelector(".hero").offsetHeight - 50);
+}
+screenEl.addEventListener("scroll", onScroll, { passive: true });
+window.addEventListener("scroll", onScroll, { passive: true });
+
+/* language */
+Array.prototype.forEach.call($("langs").querySelectorAll("button"), function(b){
+  b.addEventListener("click", function(){
+    if (b.getAttribute("data-l") === lang) return;
+    lang = b.getAttribute("data-l");
+    Array.prototype.forEach.call($("langs").querySelectorAll("button"), function(x){ x.setAttribute("aria-pressed", String(x === b)); });
+    var m = $("menu"); m.classList.remove("swap"); void m.offsetWidth; m.classList.add("swap");
+    render();
+  });
+});
+
+/* wi-fi */
+$("wifiBtn").addEventListener("click", function(){
+  var w = $("wifi"), open = w.hidden; w.hidden = !open; this.setAttribute("aria-expanded", String(open));
+});
+$("copyBtn").addEventListener("click", function(){
+  var btn = this, done = function(){ btn.textContent = UI.copied[lang]; setTimeout(function(){ btn.textContent = UI.copy[lang]; }, 1600); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText("dobrodosli").then(done, done); else done();
+});
+$("reviewBtn").addEventListener("click", function(){ $("footNote").textContent = REVIEW_NOTE; });
+
+render();
+(function(){ var d = new Date(); $("clock").textContent = d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2); })();
+
+/* ---------- QR code on the table tent: opens this same demo ---------- */
+(function(){
+  if (typeof qrcode !== "function") return;
+  var url = location.href.split("#")[0];
+  var q = qrcode(0, "M"); q.addData(url); q.make();
+  var n = q.getModuleCount(), quiet = 2, size = n + quiet * 2, svg = $("qr"), ns = "http://www.w3.org/2000/svg";
+  svg.setAttribute("viewBox", "0 0 " + size + " " + size); svg.setAttribute("shape-rendering", "crispEdges");
+  var bg = document.createElementNS(ns, "rect"); bg.setAttribute("width", size); bg.setAttribute("height", size); bg.setAttribute("fill", "#fff"); svg.appendChild(bg);
+  var frag = document.createDocumentFragment();
+  for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)){
+    var m = document.createElementNS(ns, "rect");
+    m.setAttribute("x", c + quiet); m.setAttribute("y", r + quiet); m.setAttribute("width", 1.02); m.setAttribute("height", 1.02); m.setAttribute("class", "on");
+    m.style.setProperty("--d", Math.round((r + c) * 9)); frag.appendChild(m);
+  }
+  svg.appendChild(frag);
+})();
+})();
+</script>
+</body>
+</html>
