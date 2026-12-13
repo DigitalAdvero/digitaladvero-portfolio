@@ -24,16 +24,24 @@
   var town = clean(qs.get("g"), 30) || "Tešanj";
   var np = pos.map(norm), nf = norm(firm), all = nf + " | " + np.join(" | ");
   var R = {
+    ugostiteljstvo: /konobar|kuhar|kuvar|kuhinj|sanker|barmen|barist|recepc|sobaric|\bsobar\b|domacinstv|picer|rostilj|slastic|ugostitelj|hotel|restoran/,
+    trgovina: /trgov|prodav|prodaj|kasir|komercijal|savjetnik/,
+    zastita: /zastitar|cuvar|obezbjedj|alarm|video ?nadzor/,
+    ciscenje: /cistac|cistic|ciscen|higijen|spremac/,
+    servis: /automehan|autoelektr|autolimar|autolakir|vulkaniz|auto ?servis|servis vozila/,
     tekstil: /sivac|sivaci|krojac|tekstil|konfekc|vezil|\bvez\b|vezen|pegla|tapetar|\bkoz[aeiu]\b|koze|leder|leather|obuc|pletilj|modelar/,
     drvo: /stolar|namjest|\bdrv|drvo|drvn|parket|pilan|furnir/,
-    gradnja: /beton|bager|gradilis|zidar|tesar|armirac|masinist|gradjevin|asfalt|rovokop|utovarivac|dizalic/,
+    gradnja: /beton|bager|gradilis|zidar|tesar|armirac|masinist|gradjevin|asfalt|rovokop|utovarivac|dizalic|moler|gletov|fasad|suh[ae] gradnj|gips|keramic|elektroinst|elektromont|elektricar|instalater|pvc|\balu\b/,
     metal: /zavariv|bravar|strugar|tokar|glodac|laser|hidraul|plastifik|metal|celik|inox|varioc|limar|apkant|konstrukc/,
-    prijevoz: /vozac(?!.*viljusk)|dispec|spedit|kamion|teglja|logisti|transport/
+    prijevoz: /vozac(?!.*viljusk)|dispec|spedit|kamion|teglja|logisti|transport|kurir|dostav/
   };
-  var FV = { tekstil: /tex|\bvez|leder|\bkoz[aeiu]|obuc|konfek/, metal: /inox|metal|steel|stahl|sthal|celik|profil|hidraul/, drvo: /\bdrv|wood|namjest|holz|furnir/ };
-  var order = ["tekstil", "drvo", "gradnja", "metal"], ind = "proizvodnja";
+  var FV = { tekstil: /tex|\bvez|leder|\bkoz[aeiu]|obuc|konfek/, metal: /inox|metal|steel|stahl|sthal|celik|profil|hidraul/, drvo: /\bdrv|wood|namjest|holz|furnir/,
+    ugostiteljstvo: /hotel|restoran|pivnic|kafan|caffe|\bcafe|playcafe|bistro|pizzer|grill|ugostitelj|motel|hostel|tapas/,
+    trgovina: /market|shop|trgovin|butik|boutique|outlet/, zastita: /secur|zastit|obezbjedj|guard/, ciscenje: /clean|ciscen|higijen/,
+    servis: /auto ?servis|car service|autocentar|auto centar/ };
+  var order = ["ugostiteljstvo", "trgovina", "zastita", "ciscenje", "servis", "tekstil", "drvo", "gradnja", "metal"], ind = "proizvodnja";
   var t = norm(clean(qs.get("t"), 20));
-  if (/^(prijevoz|metal|drvo|tekstil|gradnja|proizvodnja)$/.test(t)) ind = t;
+  if (/^(prijevoz|metal|drvo|tekstil|gradnja|proizvodnja|ugostiteljstvo|trgovina|zastita|ciscenje|servis)$/.test(t)) ind = t;
   else {
     var best = 0;
     order.forEach(function(k){
@@ -42,16 +50,21 @@
       if (FV[k] && FV[k].test(nf)) s += 1;
       if (s > best){ best = s; ind = k; }
     });
-    var tr = np.filter(function(p){ return R.prijevoz.test(p); }).length;
-    if ((R.prijevoz.test(np[0]) || (tr && tr === np.length)) && best < 2) ind = "prijevoz";
+    /* warehouse jobs go with drivers, but never make a list "transport" on their own */
+    var tr = np.filter(function(p){ return R.prijevoz.test(p) || /skladis|magacin/.test(p); }).length;
+    if ((R.prijevoz.test(np[0]) || (tr === np.length && np.some(function(p){ return R.prijevoz.test(p); }))) && best < 2) ind = "prijevoz";
   }
-  var inox = /inox|nehrdj/.test(all), img = ind;
+  var inox = /inox|nehrdj/.test(all), img = ind, pj = np.join(" | ");
   if (ind === "metal") img = inox ? "inox" : (/cnc|strugar|tokar|glodac|laser|apkant/.test(np[0]) ? "cnc" : "metal");
   else if (ind === "tekstil") img = /\bkoz[aeiu]\b|koze|leder|leather|tapetar|obuc|sjedi/.test(all) ? "koza" : "tekstil";
   else if (ind === "proizvodnja") img = /cnc|strugar|tokar|glodac|laser/.test(np[0]) ? "cnc" : "proizvodnja";
+  else if (ind === "ugostiteljstvo") img = /kuhar|kuvar|kuhinj|picer|rostilj|slastic/.test(np[0]) ? "kuhinja" : (/sobaric|\bsobar\b|domacinstv|spremac|cistac|cistic/.test(np[0]) ? "ciscenje" : "sala");
+  /* a van for parcel and B-category delivery, the trucks for C and C+E */
+  else if (ind === "prijevoz") img = /kurir|dostav/.test(pj) && !/c\s*\+\s*e|\bce\b|\bc1|\bc\b|\bc kat|kamion|teglja|sleper/.test(pj) ? "dostava" : "prijevoz";
   d.setAttribute("data-ind", ind); d.setAttribute("data-img", img);
   window.__P = { firm: firm, pos: pos, town: town, ind: ind, img: img, inox: inox,
-    photo: !/^(tekstil|koza|drvo)$/.test(img), emp: /^p/i.test(qs.get("v") || "") };
+    photo: !/^(tekstil|koza|drvo)$/.test(img), credit: /^(kuhinja|sala|trgovina|zastita|ciscenje|dostava|servis)$/.test(img) ? "Pexels" : "Unsplash",
+    emp: /^p/i.test(qs.get("v") || "") };
   document.title = (firm || "Vaša firma") + " zapošljava: prijava za posao (demo) | DigitalAdvero";
 })();
 </script>
@@ -118,7 +131,7 @@ a{color:inherit}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;
   background:linear-gradient(0deg,rgba(20,22,25,.95) 0%,rgba(20,22,25,.8) 34%,rgba(20,22,25,.38) 68%,rgba(20,22,25,.22) 100%),
              linear-gradient(90deg,rgba(20,22,25,.55) 0%,rgba(20,22,25,0) 62%)}
-[data-img="drvo"] .hero::after,[data-img="inox"] .hero::after,[data-img="gradnja"] .hero::after{
+[data-img="drvo"] .hero::after,[data-img="inox"] .hero::after,[data-img="gradnja"] .hero::after,[data-img="trgovina"] .hero::after,[data-img="zastita"] .hero::after{
   background:linear-gradient(0deg,rgba(20,22,25,.96) 0%,rgba(20,22,25,.84) 38%,rgba(20,22,25,.5) 70%,rgba(20,22,25,.34) 100%),
              linear-gradient(90deg,rgba(20,22,25,.6) 0%,rgba(20,22,25,0) 65%)}
 .hero-in{width:100%;max-width:1320px;margin:0 auto;padding:110px var(--pad) 46px}
@@ -721,7 +734,7 @@ select.inp{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns=
         <a class="btn btn-w" href="tel:+38762810036">Pozovite 062 810 036</a>
         <a class="btn btn-line-w" id="pMail" href="mailto:digitaladvero@gmail.com">Pošaljite email</a>
       </div>
-      <p class="pitch-small">DigitalAdvero, Tešanj. <a href="https://digitaladvero.com">digitaladvero.com</a></p>
+      <p class="pitch-small"><span id="pHome">DigitalAdvero, Tešanj.</span> <a href="https://digitaladvero.com">digitaladvero.com</a></p>
     </div>
   </div>
 </section>
@@ -777,6 +790,21 @@ var JOBS_DICT = [
     d: "Vožnja kamiona C kategorije: dostava robe kupcima i prijevoz materijala za firmu.",
     req: ["Vozačka dozvola C kategorije", "Kod 95", "Iskustvo je prednost, nije uslov"],
     sk: ["Kod 95", "Tahograf kartica", "Utovar viljuškarom", "Kran na kamionu"] }; }],
+  [/sanitarn|toalet/, function(){ return { meta: "Puno radno vrijeme, rad na terenu",
+    d: "Dovoz, postavljanje i redovno servisiranje mobilnih toaleta na gradilištima i manifestacijama.",
+    req: ["Vozačka dozvola C1 kategorije, C1E je prednost", "Tahograf kartica", "Urednost i pouzdanost"],
+    sk: ["Vozačka C1", "C1E", "Tahograf kartica", "Kod 95"] }; }],
+  [/komercijal|prodajni predstavnik|terensk\w* prodav|akviziter/, function(n){ return /dostav|vozac/.test(n) ? { meta: "Puno radno vrijeme, rad na terenu",
+    d: "Obilazak kupaca, prijem narudžbi i dostava robe vozilom firme, uz stalan kontakt s kupcima.",
+    req: ["Vozačka dozvola B kategorije", "Komunikativnost", "Iskustvo u prodaji ili dostavi je prednost"],
+    sk: ["Vozačka B", "Rad s kupcima", "Prijem narudžbi", "Praćenje naplate"] } : { meta: "Puno radno vrijeme, rad na terenu",
+    d: "Obilazak postojećih i novih kupaca, ponude i narudžbe, praćenje naplate.",
+    req: ["Vozačka dozvola B kategorije", "Komunikativnost", "Iskustvo u prodaji je prednost"],
+    sk: ["Vozačka B", "Rad na računaru", "Pregovaranje", "Praćenje naplate"] }; }],
+  [/kurir|dostav/, function(){ return { meta: "Puno radno vrijeme",
+    d: "Dostava paketa i robe kupcima na adresu, vozilom firme i po planiranoj ruti.",
+    req: ["Vozačka dozvola B kategorije", "Dobro poznavanje grada i okoline", "Tačnost i ljubaznost prema kupcima"],
+    sk: ["Vozačka B", "Aplikacija za dostavu", "Naplata pouzećem", "Poznavanje grada"] }; }],
   [/vozac/, function(){ return { meta: "Puno radno vrijeme",
     d: "Dostava robe i prijevoz materijala vozilom firme.",
     req: ["Vozačka dozvola odgovarajuće kategorije", "Dobro poznavanje okoline", "Urednost i tačnost"],
@@ -823,6 +851,22 @@ var JOBS_DICT = [
     d: "Sklapanje namještaja u pogonu i montaža kod kupaca.",
     req: ["Spretnost s alatom", "Urednost, jer se radi i kod kupaca u kući", "Vozačka B kategorije je prednost"],
     sk: ["Montaža kod kupca", "Vozačka B", "Čitanje šema", "Rad s aku alatom"] }; }],
+  [/elektromeh/, function(){ return { meta: "Puno radno vrijeme, rad u smjenama",
+    d: "Održavanje elektro dijela mašina i postrojenja: motori, upravljanje, senzori i otklanjanje kvarova.",
+    req: ["Elektrotehnička škola ili iskustvo u struci", "Čitanje elektro šema", "Spremnost za rad u smjenama"],
+    sk: ["Elektro šeme", "Elektromotori", "PLC", "Senzori", "Mjerenja"] }; }],
+  [/elektr/, function(){ return { meta: "Puno radno vrijeme, rad na objektima",
+    d: "Elektroinstalacije u stambenim i poslovnim objektima: razvod, rasvjeta, utičnice i razvodni ormari.",
+    req: ["Elektrotehnička škola ili iskustvo u struci", "Čitanje elektro šema", "Vozačka B kategorije je prednost"],
+    sk: ["Elektroinstalacije", "Razvodni ormari", "Rasvjeta", "Mjerenja", "Vozačka B"] }; }],
+  [/pvc|\balu\b|prozor/, function(){ return { meta: "Puno radno vrijeme, rad na terenu",
+    d: "Ugradnja PVC i aluminijskih prozora, vrata i staklenih stijena kod kupaca i na gradilištima.",
+    req: ["Iskustvo u montaži ili na građevini", "Preciznost i rad s alatom", "Vozačka B kategorije je prednost"],
+    sk: ["PVC stolarija", "ALU stolarija", "Rad s aku alatom", "Rad na visini", "Vozačka B"] }; }],
+  [/suh[ae] gradnj|gips|knauf|rigips/, function(){ return { meta: "Puno radno vrijeme, rad na objektima",
+    d: "Montaža zidova i spuštenih plafona od gips-kartonskih ploča, priprema za gletovanje.",
+    req: ["Iskustvo u suhoj gradnji je prednost", "Preciznost i rad s alatom", "Iskustvo nije uslov, obučavamo"],
+    sk: ["Gips-kartonske ploče", "Spušteni plafoni", "Profili i ovjesi", "Vozačka B"] }; }],
   [/monter/, function(){ return { meta: "Puno radno vrijeme, radionica i teren",
     d: "Montaža čeličnih konstrukcija i opreme u radionici i na terenu.",
     req: ["Iskustvo u montaži", "Rad na visini uz zaštitnu opremu", "Vozačka B kategorije je prednost"],
@@ -875,6 +919,17 @@ var JOBS_DICT = [
     d: "Rad s kupcima, naplata na kasi i slaganje robe.",
     req: ["Ljubaznost prema kupcima", "Rad na kasi je prednost"],
     sk: ["Rad na kasi", "Rad s kupcima", "Njemački jezik", "Engleski jezik"] }; }],
+  [/savjetnik|prodajn/, function(){ return { meta: "Puno radno vrijeme",
+    d: "Savjetovanje kupaca u salonu, izrada ponuda i praćenje narudžbi do isporuke.",
+    req: ["Komunikativnost i ljubaznost", "Rad na računaru", "Iskustvo u prodaji je prednost"],
+    sk: ["Izrada ponuda", "Rad s kupcima", "Rad na računaru", "Engleski jezik"] }; }],
+  [/blagajn|administr/, function(){ return IND === "prijevoz" ? { meta: "Puno radno vrijeme, rad u kancelariji",
+    d: "Blagajna u KM i EUR, putni nalozi i obračun troškova za vozače.",
+    req: ["Rad na računaru", "Tačnost i urednost", "Iskustvo u administraciji je prednost"],
+    sk: ["Excel", "Putni nalozi", "Blagajna", "Njemački jezik"] } : { meta: "Puno radno vrijeme, rad u kancelariji",
+    d: "Administrativni poslovi: dokumentacija, evidencije i blagajna.",
+    req: ["Rad na računaru", "Tačnost i urednost"],
+    sk: ["Excel", "Word", "Blagajna", "Engleski jezik"] }; }],
   [/masinist|bager|rovokop|utovarivac/, function(){ return { meta: "Puno radno vrijeme, rad na gradilištima",
     d: "Rad na bageru, utovarivaču ili rovokopaču: iskopi, utovar i ravnanje terena.",
     req: ["Uvjerenje za rad na građevinskim mašinama", "Iskustvo je prednost"],
@@ -883,10 +938,67 @@ var JOBS_DICT = [
     d: "Radovi na gradilištu: oplata, armatura, betoniranje i pomoć majstorima.",
     req: ["Fizička spremnost", "Iskustvo nije uslov"],
     sk: ["Zidanje", "Tesarski radovi", "Armiranje", "Betoniranje"] }; }],
+  [/moler|gletov|krecen/, function(){ return { meta: "Puno radno vrijeme, rad na objektima",
+    d: "Gletovanje, brušenje i krečenje zidova i plafona u stanovima i poslovnim prostorima.",
+    req: ["Iskustvo u molerskim radovima", "Urednost, jer se često radi u useljenim prostorima", "Vozačka B kategorije je prednost"],
+    sk: ["Gletovanje", "Krečenje", "Mašinsko gletovanje", "Dekorativne tehnike"] }; }],
+  [/fasad/, function(){ return { meta: "Puno radno vrijeme, rad na objektima",
+    d: "Izrada termo fasada: postavljanje izolacije, mrežice, ljepila i završnog sloja.",
+    req: ["Iskustvo na fasadama je prednost", "Rad na skeli uz zaštitnu opremu"],
+    sk: ["Stiropor i vuna", "Završni sloj", "Rad na skeli", "Silikatna žbuka"] }; }],
   [/skladis|magacin|logisti/, function(){ return { meta: "Puno radno vrijeme",
     d: "Prijem i otprema robe, slaganje na police i vođenje stanja u programu.",
     req: ["Rad na računaru", "Uvjerenje za viljuškar je prednost"],
     sk: ["Viljuškar", "Ručni skener", "Rad na računaru", "Inventura"] }; }],
+  [/automehan|autoelektr|autolimar|autolakir|vulkaniz|mehanicar\w* vozil/, function(){ return { meta: "Puno radno vrijeme, rad u radionici",
+    d: "Servis i popravka putničkih vozila: dijagnostika, kočnice, ovjes i redovni servisi.",
+    req: ["Škola za automehaničara ili iskustvo u servisu", "Rad s dijagnostičkim uređajem je prednost"],
+    sk: ["Dijagnostika", "Kočnice i ovjes", "Mali i veliki servis", "Klima uređaji"] }; }],
+  [/^pomocn.*(kuhar|kuvar|kuhinj)|kuhinj/, function(){ return { meta: "Puno radno vrijeme, rad u smjenama",
+    d: "Priprema namirnica, pomoć kuharima u toku servisa i red i čistoća u kuhinji.",
+    req: ["Urednost i brzina", "Sanitarna knjižica, ili spremnost da je izvadite", "Iskustvo nije uslov, obučavamo"],
+    sk: ["Priprema namirnica", "Rad u smjenama", "HACCP", "Pranje posuđa"] }; }],
+  [/kuhar|kuvar|slastic|picer/, function(n){ return /slastic/.test(n) ? { meta: "Puno radno vrijeme, rad u smjenama",
+    d: "Izrada torti, kolača i deserata po receptima kuće, i dekoracija za posebne prilike.",
+    req: ["Iskustvo u slastičarstvu ili završena ugostiteljska škola", "Sanitarna knjižica"],
+    sk: ["Torte", "Kolači", "Dekoracija", "HACCP"] } : { meta: "Puno radno vrijeme, rad u smjenama",
+    d: "Priprema jela po meniju i narudžbi, briga o namirnicama i čistoći u kuhinji.",
+    req: ["Iskustvo u kuhinji ili završena ugostiteljska škola", "Sanitarna knjižica", "Smirenost kad je kuhinja puna"],
+    sk: ["Roštilj", "Domaća jela", "Jela po narudžbi", "Banketi", "HACCP"] }; }],
+  [/konobar|sanker|barmen|barist/, function(){ return { meta: "Puno radno vrijeme, rad u smjenama",
+    d: "Posluživanje gostiju u sali i na terasi, rad na šanku i naplata.",
+    req: ["Ljubaznost prema gostima", "Spremnost za rad vikendom", "Iskustvo je prednost, nije uslov"],
+    sk: ["Posluživanje", "Rad na kasi", "Kafa i šank", "Engleski jezik", "Njemački jezik"] }; }],
+  [/recepc/, function(){ return { meta: "Puno radno vrijeme, rad u smjenama",
+    d: "Prijem i odjava gostiju, rezervacije, telefon i email, i preporuke gostima za grad.",
+    req: ["Engleski jezik", "Rad na računaru", "Ljubaznost i smirenost"],
+    sk: ["Engleski jezik", "Njemački jezik", "Arapski jezik", "Online rezervacije", "Rad na računaru"] }; }],
+  [/sobaric|\bsobar\b|domacinstv/, function(n){ return /voditelj/.test(n) ? { meta: "Puno radno vrijeme",
+    d: "Organizacija domaćinstva i uređenje soba: raspored sobarica, kontrola soba i zalihe posteljine.",
+    req: ["Iskustvo u domaćinstvu hotela", "Urednost i oko za detalje"],
+    sk: ["Uređenje soba", "Kontrola soba", "Rad s posteljinom", "Raspored smjena"] } : { meta: "Puno radno vrijeme",
+    d: "Čišćenje i uređenje soba i zajedničkih prostora, i priprema soba za nove goste.",
+    req: ["Urednost i pažnja", "Iskustvo je prednost, nije uslov"],
+    sk: ["Uređenje soba", "Rad s posteljinom", "Rad u smjenama"] }; }],
+  [/cistac|cistic|ciscen|higijen|spremac/, function(){ return { meta: "Puno ili pola radnog vremena",
+    d: "Čišćenje i održavanje poslovnih prostora prema dogovorenom rasporedu.",
+    req: ["Urednost i pouzdanost", "Iskustvo nije uslov"],
+    sk: ["Mašinsko pranje podova", "Pranje stakla", "Sredstva za čišćenje", "Jutarnja smjena"] }; }],
+  [/zastitar|cuvar|obezbjedj/, function(){ return { meta: "Puno radno vrijeme, rad u smjenama",
+    d: "Zaštita objekta: kontrola ulaza i izlaza, obilasci i praćenje video nadzora.",
+    req: ["Licenca za zaštitara, ili spremnost da je izvadite", "Pouzdanost i smirenost", "Spremnost za rad u smjenama"],
+    sk: ["Licenca zaštitara", "Video nadzor", "Prva pomoć", "Vozačka B"] }; }],
+  [/tehnick\w* sluzb|alarm|video ?nadzor/, function(){ return IND === "zastita" ? { meta: "Puno radno vrijeme, rad na terenu",
+    d: "Ugradnja i servis alarmnih sistema i video nadzora kod klijenata.",
+    req: ["Elektro ili tehnička škola", "Vozačka dozvola B kategorije", "Spretnost s alatom i kablovima"],
+    sk: ["Video nadzor", "Alarmni sistemi", "Mrežni kablovi", "Vozačka B"] } : { meta: "Puno radno vrijeme",
+    d: "Održavanje objekta i opreme: sitne popravke, elektrika, vodoinstalacije i grijanje.",
+    req: ["Tehnička škola ili iskustvo u održavanju", "Samostalnost"],
+    sk: ["Elektrika", "Vodoinstalacije", "Grijanje", "Sitne popravke"] }; }],
+  [/pilan|prerad\w* drv|drv\w* prerad/, function(){ return { meta: "Puno radno vrijeme, rad u smjenama",
+    d: "Rad na pilani: prijem trupaca, rezanje, sortiranje i slaganje građe.",
+    req: ["Fizička spremnost", "Iskustvo nije uslov, obučavamo"],
+    sk: ["Brentača", "Cirkular", "Viljuškar", "Sortiranje građe"] }; }],
   [/mehanicar|serviser|odrzavan/, function(){ return IND === "prijevoz" ? { meta: "Puno radno vrijeme, rad u radionici",
     d: "Servis i održavanje kamiona i prikolica u našoj radionici.",
     req: ["Tehnička škola ili iskustvo u struci", "Samostalnost u otklanjanju kvarova"],
@@ -907,7 +1019,7 @@ var JOB_FALLBACK = { meta: "Puno radno vrijeme",
   d: "Detalje posla objasnimo na razgovoru u firmi.",
   req: ["Pouzdanost i volja za rad", "Iskustvo je prednost, nije uslov"],
   sk: ["Rad u smjenama", "Vozačka B"] };
-function jobInfo(name){ var n = norm(name); for (var i = 0; i < JOBS_DICT.length; i++) if (JOBS_DICT[i][0].test(n)) return JOBS_DICT[i][1](); return JOB_FALLBACK; }
+function jobInfo(name){ var n = norm(name); for (var i = 0; i < JOBS_DICT.length; i++) if (JOBS_DICT[i][0].test(n)) return JOBS_DICT[i][1](n); return JOB_FALLBACK; }
 var JOBS = P.pos.map(function(p){ var j = jobInfo(p); return { name: p, meta: j.meta, d: j.d, req: j.req, sk: j.sk }; });
 
 /* ---------- industry: what the firm offers, last hiring step ---------- */
@@ -925,19 +1037,49 @@ var INDS = {
   gradnja: { offer: [REG, ["Prijevoz do gradilišta", "Polazak iz firme svako jutro."], ["Zaštitna oprema", "Kaciga, cipele, rukavice i radna odjeća."], ["Plaćen prekovremeni rad", "Svaki sat je evidentiran."]],
     last: ["Razgovor i probni rad", "Upoznate ekipu i gradilište, pa dogovorimo početak."] },
   proizvodnja: { offer: [REG, MEAL, ["Obuka uz mentora", "Niko ne počinje sam na mašini."], ["Dodatak za noćnu smjenu", "Prema ugovoru i zakonu."]],
-    last: ["Razgovor i probni rad", "Upoznate pogon i ljude s kojima radite, pa dogovorimo početak."] }
+    last: ["Razgovor i probni rad", "Upoznate pogon i ljude s kojima radite, pa dogovorimo početak."] },
+  dostava: { offer: [REG, ["Vozilo firme", "Gorivo, servis i registracija su na firmi."], ["Plata na vrijeme", "Isplata do 10. u mjesecu."], ["Poznata ruta", "Uglavnom isti kraj i stalni kupci."]],
+    last: ["Razgovor i probna vožnja", "Upoznate firmu, vozilo i rutu, pa dogovorimo početak."] },
+  ugostiteljstvo: { offer: [REG, ["Obrok u smjeni", "Topli obrok svaki radni dan."], ["Raspored unaprijed", "Smjene znate sedmicu dana ranije."], ["Obuka uz iskusnog kolegu", "I za one koji tek počinju."]],
+    last: ["Razgovor i probni dan", "Upoznate ekipu i posao, pa dogovorimo početak."] },
+  trgovina: { offer: [REG, ["Raspored unaprijed", "Smjene znate sedmicu dana ranije."], ["Popust za zaposlene", "Na kupovinu u našim radnjama."], ["Obuka za kasu i prodaju", "Niko ne počinje sam."]],
+    last: ["Razgovor i probni dan", "Upoznate radnju i ljude s kojima radite, pa dogovorimo početak."] },
+  zastita: { offer: [REG, ["Obuka i licence", "Plaćamo obuku i potrebne licence."], ["Radna odjeća i oprema", "Sve što treba za posao dobijate od firme."], ["Dodatak za noćni rad", "Prema ugovoru i zakonu."]],
+    last: ["Razgovor i upoznavanje s poslom", "Pokažemo gdje i kako se radi, pa dogovorimo početak."] },
+  ciscenje: { offer: [REG, ["Stalni objekti", "Radite na istim lokacijama, s istom ekipom."], ["Sredstva i oprema", "Sve za rad dobijate od firme."], ["Smjena po dogovoru", "Jutarnja, popodnevna ili večernja."]],
+    last: ["Razgovor i probni dan", "Upoznate objekat i ekipu, pa dogovorimo početak."] },
+  servis: { offer: [REG, MEAL, ["Dobra dijagnostika i alat", "Radite s opremom koja olakšava posao."], ["Obuke za nove modele", "Učite uz iskusne majstore."]],
+    last: ["Razgovor i probni rad", "Upoznate radionicu i ekipu, pa dogovorimo početak."] }
 };
-var CFG = INDS[IND] || INDS.proizvodnja;
+var CFG = INDS[P.img === "dostava" ? "dostava" : IND] || INDS.proizvodnja;
 
 /* ---------- fill names ---------- */
 each(".tFirm", function(e){ e.textContent = FIRM; });
 each(".tTown", function(e){ e.textContent = TOWN; });
 $("hFirm").textContent = FIRM; $("hPlace").textContent = TOWN;
 $("barFirm").textContent = FIRM_ACC; $("pFirm").textContent = FIRM_ACC; $("ftFirm").textContent = FIRM_ACC;
-$("ftCredit").hidden = !P.photo;
+$("ftCredit").hidden = !P.photo; $("ftCredit").textContent = "Fotografija: " + P.credit + ".";
 $("pMail").href = "mailto:digitaladvero@gmail.com?subject=" + encodeURIComponent("Stranica za zapošljavanje: " + FIRM);
-var NEAR = ["Jelah", "Usora", "Medakovo", "Kalošević", "Tešanjka", "Doboj Jug"];
+
+/* places around the job, for the form hint and the sample candidates; Tešanj and anything unknown keep the original list */
+var AREAS = [
+  [/istocn\w* sarajev|lukavic|\bpale\b|sokolac|istocna ilidz/, ["Istočno Sarajevo", "Pale", "Lukavica", "Istočna Ilidža", "Sokolac", "Trnovo", "Rogatica"]],
+  [/sarajev|ilidz|vogosc|hadzic|ilijas|novi grad|novo sarajevo|stari grad|trnovo|reljevo|rajlovac|kresev|kiseljak/, ["Ilidža", "Novi Grad", "Vogošća", "Hadžići", "Ilijaš", "Novo Sarajevo", "Stari Grad"]],
+  [/visok|kakanj|breza|vares|fojnic/, ["Visoko", "Kakanj", "Breza", "Ilijaš", "Kiseljak", "Vareš", "Fojnica"]],
+  [/zenic|vitez|busovac|travnik|nemila/, ["Zenica", "Kakanj", "Vitez", "Žepče", "Travnik", "Busovača", "Nemila"]],
+  [/tuzl|lukavac|zivinic|srebrenik|kalesij|banovic|gracanic|gradacac/, ["Tuzla", "Lukavac", "Živinice", "Srebrenik", "Gračanica", "Banovići", "Kalesija"]],
+  [/banja ?luk|laktas|celinac|prijedor|gradisk|prnjavor|kotor varos/, ["Banja Luka", "Laktaši", "Čelinac", "Prijedor", "Gradiška", "Prnjavor", "Kotor Varoš"]],
+  [/mostar|siroki|citluk|ljubusk|grude|capljin|posusj|jablanic|konjic|stolac/, ["Mostar", "Široki Brijeg", "Čitluk", "Ljubuški", "Grude", "Čapljina", "Posušje"]],
+  [/brck|orasj|bijeljin|odzak|domaljevac|ugljevik|lopare|zvornik|samac/, ["Brčko", "Bijeljina", "Orašje", "Odžak", "Gradačac", "Ugljevik", "Domaljevac"]],
+  [/foca|gorazd|cajnic|visegrad|kalinovik/, ["Foča", "Goražde", "Čajniče", "Kalinovik", "Višegrad", "Ustikolina", "Miljevina"]],
+  [/bihac|cazin|kladus|krupa|sanski|kljuc/, ["Bihać", "Cazin", "Velika Kladuša", "Bosanska Krupa", "Sanski Most", "Bužim", "Ključ"]]
+];
+var AREA = null, NT = norm(TOWN);
+for (var ai = 0; ai < AREAS.length && !AREA; ai++) if (AREAS[ai][0].test(NT)) AREA = AREAS[ai][1].slice();
+if (AREA && !/,|\/| i /.test(TOWN) && AREA.indexOf(TOWN) < 0) AREA.splice(1, 0, TOWN);
+var NEAR = AREA || ["Jelah", "Usora", "Medakovo", "Kalošević", "Tešanjka", "Doboj Jug"];
 $("fTown").placeholder = "npr. " + (NEAR.filter(function(t){ return t !== TOWN; })[0]);
+if (AREA) $("pHome").textContent = "DigitalAdvero, Sarajevo.";
 
 /* hero list of positions */
 JOBS.forEach(function(j, i){
@@ -1025,7 +1167,6 @@ function choosePos(i){
   r.checked = true; renderSkills(i); clearErr("pos");
 }
 form.addEventListener("change", function(e){ if (e.target.name === "pos") { renderSkills(+e.target.value); clearErr("pos"); } });
-if (JOBS.length === 1) choosePos(0);
 
 document.addEventListener("click", function(e){
   var a = e.target.closest && e.target.closest("[data-pos]"); if (!a) return;
@@ -1045,6 +1186,8 @@ function clearErr(k){ var m = ERR[k]; $(m[1]).hidden = true; $(m[0]).removeAttri
 $("fsExp").addEventListener("change", function(){ clearErr("exp"); });
 $("fsStart").addEventListener("change", function(){ clearErr("start"); });
 $("fOk").addEventListener("change", function(){ clearErr("ok"); });
+/* one open position: pick it for the candidate (needs ERR above) */
+if (JOBS.length === 1) choosePos(0);
 
 /* document upload: stays in the browser */
 var OK_EXT = /^(pdf|doc|docx|jpe?g|png|heic|heif|webp)$/;
@@ -1141,6 +1284,7 @@ var SAMPLE = [
   ["Adnan Šehić", "Kalošević", "062 ••• 318", false, 2, 0, ["CV-Adnan-Sehic.pdf", 421888], 2950, 2],
   ["Amra Delić", "Novi Šeher", "061 ••• 645", true, 0, 1, null, 4300, 3]
 ];
+if (AREA) SAMPLE.forEach(function(s, i){ s[1] = AREA[i % AREA.length]; });
 var ORDER = [0, 1, 0, 2, 0, 1, 2, 3, 4];
 var cands = SAMPLE.map(function(s, i){
   var pi = ORDER[i] % JOBS.length;
