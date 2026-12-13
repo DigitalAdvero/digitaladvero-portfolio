@@ -48,7 +48,7 @@
   var inox = /inox|nehrdj/.test(all), img = ind;
   if (ind === "metal") img = inox ? "inox" : (/cnc|strugar|tokar|glodac|laser|apkant/.test(np[0]) ? "cnc" : "metal");
   else if (ind === "tekstil") img = /\bkoz[aeiu]\b|koze|leder|leather|tapetar|obuc|sjedi/.test(all) ? "koza" : "tekstil";
-  else if (ind === "proizvodnja") img = /operater.*masin|na masini|cnc|strugar|tokar|laser/.test(np[0]) ? "cnc" : "proizvodnja";
+  else if (ind === "proizvodnja") img = /cnc|strugar|tokar|glodac|laser/.test(np[0]) ? "cnc" : "proizvodnja";
   d.setAttribute("data-ind", ind); d.setAttribute("data-img", img);
   window.__P = { firm: firm, pos: pos, town: town, ind: ind, img: img, inox: inox,
     photo: !/^(tekstil|koza|drvo)$/.test(img), emp: /^p/i.test(qs.get("v") || "") };
