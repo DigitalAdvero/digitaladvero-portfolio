@@ -5,27 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Stranica nije pronađena — DigitalAdvero</title>
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#08060a">
-  <link rel="icon" href="/assets/images/brand/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/style.css">
+  <meta name="theme-color" content="#0a0a0a">
+  <script>
+    // 404 se prikazuje na bilo kojoj putanji: osnovu sajta računamo (GitHub Pages projekat ili vlastita domena)
+    (function (d) {
+      var seg = location.pathname.split('/')[1], base = /\.github\.io$/.test(location.hostname) && seg ? '/' + seg + '/' : '/';
+      window.DA_BASE = base;
+      [['stylesheet', 'assets/css/style.css'], ['icon', 'assets/images/brand/favicon.svg']].forEach(function (l) {
+        var el = d.createElement('link'); el.rel = l[0]; el.href = base + l[1]; if (l[0] === 'icon') el.type = 'image/svg+xml'; d.head.appendChild(el);
+      });
+    })(document);
+  </script>
   <style>
-    .nf{min-height:100vh;min-height:100svh;display:grid;place-items:center;text-align:center;padding:40px 24px;position:relative}
-    .nf__ring{position:absolute;left:50%;top:50%;width:min(70vmin,560px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
-      background:radial-gradient(circle,#2a5cff 0 9%,#1f4dff 10%,rgba(31,77,255,.25) 15%,transparent 19%),repeating-radial-gradient(circle,rgba(255,255,255,.08) 0 3px,transparent 3px 30px);
-      -webkit-mask:radial-gradient(circle,#000 60%,transparent 71%);mask:radial-gradient(circle,#000 60%,transparent 71%);opacity:.8}
-    .nf__inner{position:relative}
-    .nf h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,7vw,96px);line-height:.95;letter-spacing:-.02em}
-    .nf p{margin:18px auto 0;max-width:420px;color:var(--ink-2)}
+    body{margin:0;background:#0a0a0a;color:#fff;font-family:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    .nf{position:relative;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:48px 24px;text-align:center;overflow:hidden}
+    .nf::before{content:"";position:absolute;left:50%;top:50%;width:min(92vmin,760px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+      background:radial-gradient(circle,rgba(255,90,31,.34) 0,rgba(255,90,31,.1) 26%,transparent 46%),repeating-radial-gradient(circle,rgba(255,255,255,.06) 0 2px,transparent 2px 34px);
+      -webkit-mask:radial-gradient(circle,#000 52%,transparent 70%);mask:radial-gradient(circle,#000 52%,transparent 70%)}
+    .nf__inner{position:relative;display:flex;flex-direction:column;align-items:center}
+    .nf__mark{width:64px;height:auto;aspect-ratio:215.5/129;fill:#fff;margin-bottom:28px}
+    .nf h1{margin:0;font-weight:500;text-transform:uppercase;letter-spacing:-.045em;line-height:.92;font-size:clamp(44px,8vw,112px)}
+    .nf p{margin:20px auto 0;max-width:36ch;font-size:18px;line-height:1.45;color:rgba(255,255,255,.8)}
+    .nf .btn{margin-top:30px}
   </style>
 </head>
 <body>
   <main class="nf">
-    <div class="nf__ring" aria-hidden="true"></div>
     <div class="nf__inner">
+      <svg class="nf__mark" viewBox="2 1 215.5 129" aria-hidden="true">
+        <path d="M2 1H81C112 1 130 20 136 42.5L103 98C92.5 117.5 82 130 62 130H2V67H32V101H80C99.5 101 111.5 82 111.5 61.5C111.5 42 100 30.5 82 30.5H2Z"/>
+        <path fill="#ff5a1f" d="M100 130L161 33L217.5 130H185L159 85L130 130Z"/>
+      </svg>
       <h1>Ovaj ekran nije<br>na zidu.</h1>
       <p>Stranica koju tražite ne postoji ili je premještena.</p>
-      <a class="j-btn" href="/">Nazad na DigitalAdvero <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn" href="/" data-home>Nazad na DigitalAdvero<span class="btn__ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
     </div>
   </main>
+  <script>document.querySelector('[data-home]').href = window.DA_BASE || '/';</script>
 </body>
 </html>

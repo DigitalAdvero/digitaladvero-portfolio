@@ -1,12 +1,12 @@
 {
   "name": "DigitalAdvero",
   "short_name": "DigitalAdvero",
-  "description": "Web stranice, digitalni marketing, vizuelni identitet i automatizacija poslovanja.",
+  "description": "Digitalizujemo vaš biznis: web stranice, digitalni marketing, vizuelni identitet i automatizacija poslovanja.",
   "lang": "bs",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
-  "background_color": "#05060b",
-  "theme_color": "#05060b",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
   "icons": [
     { "src": "assets/images/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "assets/images/brand/icon-512.png", "sizes": "512x512", "type": "image/png" },

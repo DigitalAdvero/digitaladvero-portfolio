@@ -1,7 +1,9 @@
 /* =========================================================================
-   DigitalAdvero — putovanje kroz zoetrop
-   Skrolanje pokreće kameru: otvaranje → spuštanje niz okno → soba sa zidom
-   ekrana (projekti se skidaju sa zida) → penjanje → završni ekran (kontakt).
+   DigitalAdvero — putovanje kroz toranj od ekrana
+   Skrolanje pokreće kameru: pogled odozgo (usluge kruže oko otvora) →
+   ponor niz okno (spratovi 06 → 01) → doskok na DA znak, zid usluga →
+   projekti se skidaju sa zida → vožnja uz zid (koraci rada 01 → 06) →
+   izlaz iznad tornja i kontakt.
    ========================================================================= */
 (function () {
   'use strict';
@@ -25,8 +27,12 @@
   function prog(v, a, b) { return b > a ? clamp((v - a) / (b - a), 0, 1) : (v >= b ? 1 : 0); }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function absTop(el) { return el.getBoundingClientRect().top + window.scrollY; }
+  function wrapPi(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var DEG = Math.PI / 180;
+  var DEG = Math.PI / 180, TAU = Math.PI * 2;
+  var CYL = Z ? Z.CYL : { R: 6, H: 96, step: TAU / 12, roomYaw: 0.35, dialOuter: 9, floorY: [15, 29, 43, 57, 71, 85] };
+  var ORANGE = Z ? Z.ORANGE : [1, 0.353, 0.122];
+  var ROOM = TAU + CYL.roomYaw;          // smjer kamere u sobi: pun krug tokom ponora + smjer zida usluga
 
   $$('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
   body.classList.add('at-open');
@@ -44,7 +50,15 @@
     return i;
   }
   var ci = 0; $$('[data-split-chars]').forEach(function (el) { ci = splitChars(el, ci); });
-  var titleChars = $$('.j-title .char');
+
+  /* ---------------- sadržaj za 3D scenu (iz index.html) ---------------- */
+  var servicesEl = $('[data-services]');
+  var SERVICES = $$('[data-services] > li').map(function (li) { return { key: li.getAttribute('data-screen') || '', short: (li.getAttribute('data-short') || li.textContent).trim() }; });
+  var STEPS = $$('[data-steps] > li').map(function (li) {
+    var b = $('b', li), s = $('span', li);
+    return { name: (b ? b.textContent : li.textContent).trim(), text: s ? s.textContent.trim() : '' };
+  });
+  var SLOGAN = servicesEl ? (servicesEl.getAttribute('data-slogan') || '') : '';
 
   /* ---------------- kontakt podaci (config.js) ---------------- */
   function digits(s) { return String(s || '').replace(/[^\d]/g, ''); }
@@ -77,7 +91,7 @@
   if (inline) inline.innerHTML = items.filter(function (it) { return it.href; }).slice(0, 3).map(linkHtml).join('') + (socialHtml ? '<span class="socials">' + socialHtml + '</span>' : '');
   if (!items.length && !socials.length && !CAPTURE && /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/.test(location.hostname)) {
     var note = doc.createElement('div');
-    note.setAttribute('style', 'position:fixed;left:16px;bottom:16px;z-index:150;max-width:330px;padding:12px 16px;border-radius:12px;background:#2a1f05;border:1px solid #ffb547;color:#ffe3b0;font:500 13px/1.45 var(--sans)');
+    note.setAttribute('style', 'position:fixed;left:16px;bottom:16px;z-index:150;max-width:330px;padding:12px 16px;border-radius:12px;background:#2a1405;border:1px solid #ff5a1f;color:#ffd9c7;font:500 13px/1.45 var(--sans)');
     note.textContent = 'Napomena (vidljivo samo lokalno): upišite svoje kontakt podatke i društvene mreže u assets/js/config.js.';
     body.appendChild(note);
   }
@@ -96,7 +110,7 @@
         var bad = !v || (n === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v));
         input.closest('.field').classList.toggle('is-invalid', bad); if (bad) ok = false;
       });
-      if (!ok) { setStatus('Molimo ispravno popunite označena polja.', 'err'); return; }
+      if (!ok) { setStatus('Popunite označena polja: ime, ispravan e-mail i poruku.', 'err'); return; }
       if (fd.get('_gotcha')) { setStatus('Hvala! Vaš upit je poslan.', 'ok'); form.reset(); return; }
       var lines = ['Ime i prezime: ' + fd.get('ime'), fd.get('firma') ? 'Firma: ' + fd.get('firma') : '', 'E-mail: ' + fd.get('email'),
         fd.get('telefon') ? 'Telefon: ' + fd.get('telefon') : '', fd.get('usluga') ? 'Usluga: ' + fd.get('usluga') : '', '', String(fd.get('poruka'))]
@@ -107,17 +121,17 @@
         btn.disabled = true; setStatus('Šaljemo vaš upit…');
         fd.delete('_gotcha'); fd.append('_subject', subject);
         fetch(CFG.form.endpoint, { method: 'POST', body: fd, headers: { Accept: 'application/json' } })
-          .then(function (r) { if (!r.ok) throw new Error(r.status); setStatus('Hvala! Vaš upit je uspješno poslan — javit ćemo vam se uskoro.', 'ok'); form.reset(); })
-          .catch(function () { setStatus('Slanje nije uspjelo. Molimo pokušajte ponovo ili nas kontaktirajte direktno.', 'err'); })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); setStatus('Upit je poslan. Javit ćemo vam se uskoro.', 'ok'); form.reset(); })
+          .catch(function () { setStatus('Upit nije poslan. Pokušajte ponovo ili nam pišite direktno na e-mail.', 'err'); })
           .then(function () { btn.disabled = false; });
       } else if (CFG.email) {
         location.href = 'mailto:' + CFG.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines);
-        setStatus('Otvaramo vaš e-mail program s pripremljenom porukom…', 'ok');
+        setStatus('Otvaramo vaš e-mail program s pripremljenom porukom. Samo kliknite Pošalji.', 'ok');
       } else if (CFG.whatsapp) {
         window.open('https://wa.me/' + digits(CFG.whatsapp) + '?text=' + encodeURIComponent(subject + '\n\n' + lines), '_blank', 'noopener');
-        setStatus('Otvaramo WhatsApp s pripremljenom porukom…', 'ok');
+        setStatus('Otvaramo WhatsApp s pripremljenom porukom.', 'ok');
       } else {
-        setStatus('Slanje trenutno nije dostupno. Molimo pokušajte ponovo kasnije.', 'err');
+        setStatus('Slanje trenutno nije dostupno. Pokušajte ponovo kasnije.', 'err');
         console.warn('[DigitalAdvero] Forma nema odredište: postavite "email" ili "form.endpoint" u assets/js/config.js');
       }
     });
@@ -127,12 +141,12 @@
   var wall = $('[data-wall]');
   var stageEl = $('.j-wall__stage');
   var projects = $$('[data-project]').map(function (el, i) {
-    var accent = el.getAttribute('data-accent') || '#b9c4ff';
+    var accent = el.getAttribute('data-accent') || '#ff5a1f';
     el.style.setProperty('--accent', accent);
     var t = $('.project__title', el), title = t.textContent.trim();
     splitChars(t, 0);
     var meta = $('.project__meta', el);
-    return { el: el, i: i, accent: accent, rgb: Z ? Z.hexToRgb(accent) : [0.6, 0.7, 1], title: title, cover: el.getAttribute('data-cover'), coverSm: el.getAttribute('data-cover-sm') || el.getAttribute('data-cover'),
+    return { el: el, i: i, accent: accent, rgb: Z ? Z.hexToRgb(accent) : [1, 0.35, 0.12], title: title, cover: el.getAttribute('data-cover'), coverSm: el.getAttribute('data-cover-sm') || el.getAttribute('data-cover'),
       metaHTML: meta ? meta.innerHTML : '', isDemo: !!$('.badge', el), tpl: $('template.project__details', el) };
   });
   var N = projects.length;
@@ -162,11 +176,17 @@
   }
 
   /* ---------------- mjerenja (granice faza) ---------------- */
-  var openSec = $('#pocetak'), wallIntro = $('.j-wall__intro'), endSec = $('#kontakt'), whySec = $('#zasto');
+  var openSec = $('#pocetak'), wallIntro = $('[data-land]'), endSec = $('#kontakt');
   var openTitle = $('[data-open-title]'), cue = $('[data-cue]'), endInner = $('[data-end]');
   var header = $('[data-header]');
-  var caps = $$('[data-cap]');
   var L = {};
+  // penjanje: blago ubrzanje na početku, pa ravnomjerno do vrha
+  var RISE_A = 0.14, RISE_K = 1 / (1 - RISE_A / 2);
+  function riseEase(s) { return s < RISE_A ? RISE_K * s * s / (2 * RISE_A) : RISE_K * (s - RISE_A / 2); }
+  var ROOM_Y = 3.0, ROOM_PITCH = -6;     // kamera u sobi: visina i blagi pogled naviše (zid usluga i projekti)
+  var RISE_Y0 = ROOM_Y, RISE_Y1 = CYL.H - 2.4;
+  function riseInv(f) { return f < RISE_K * RISE_A / 2 ? Math.sqrt(2 * RISE_A * f / RISE_K) : f / RISE_K + RISE_A / 2; }
+  function hermite(t, m0, m1) { var t2 = t * t, t3 = t2 * t; return (t3 - 2 * t2 + t) * m0 + (-2 * t3 + 3 * t2) + (t3 - t2) * m1; }
   function measure() {
     L.vw = window.innerWidth; L.vh = window.innerHeight;
     var vh = L.vh;
@@ -175,27 +195,31 @@
     L.D1 = L.D0 + (wall ? wall.offsetHeight : vh) - vh;
     L.E1 = absTop(endSec);
     L.F1 = L.E1 + vh * 0.95;
-    L.why = absTop(whySec);
-    L.caps = caps.map(function (c) { return { el: c, top: absTop(c), h: c.offsetHeight }; });
-    // otvaranje: veličina naslova
-    openTitle.style.transform = 'none';
-    L.tw = openTitle.offsetWidth; L.th = openTitle.offsetHeight;
-    // visina kamere iznad otvora: krug ~72% visine (desktop) ili ~86% širine (mobitel)
+    // kamera iznad tornja: vanjski prsten s uslugama staje u kadar
     L.fov = L.vw < L.vh ? 62 : 55;
     L.fovRoom = L.vw < L.vh ? 76 : 68;
-    var t = Math.tan(L.fov * DEG / 2), a = L.vw / L.vh;
-    L.c0 = Math.max(Z.CYL.R / (0.72 * t), Z.CYL.R / (0.98 * t * a));
-    L.c1 = L.c0 * 1.75;
-    // brzine faza: spuštanje bez kočenja (A → B → doskok), penjanje koje ubrzava (E → F)
-    var H = Z.CYL.H;
+    L.fovRise = L.vw < L.vh ? 78 : 66;
+    var t = Math.tan(L.fov * DEG / 2), a = L.vw / L.vh, RD = CYL.dialOuter + 0.35;
+    L.c0 = Math.max(RD / (0.93 * t), RD / (0.97 * t * a));
+    L.c1 = L.c0 * 1.12;
+    // kraj: toranj se pomjera udesno (desktop) ili prema gore (mobitel) da tekst za kontakt ima mjesta
+    L.endPan = L.vw >= 860 ? -0.3 : 0;
+    L.endTilt = L.vw < 860 ? 0.26 : 0;
+    // brzine faza: ponor bez kočenja (A → B → doskok), penjanje koje se nastavlja u izlaz (E → F)
+    var H = CYL.H;
     var sA = 2 * (L.c0 + 5) / Math.max(1, L.A1 - L.A0), sB = (H - 14) / Math.max(1, L.C0 - L.A1);
     L.m0 = clamp(sA / sB, 0.4, 2.6);
     L.rl = clamp(6.4 / sB / Math.max(1, L.D0 - L.C0), 0.12, 0.45);
-    var sE = 2 * (H - 7.6) / Math.max(1, L.E1 - L.D1);
-    L.j0 = clamp(sE * (L.F1 - L.E1) / (L.c1 + 5), 0.3, 2.9);
+    var sE = (RISE_Y1 - RISE_Y0) * RISE_K / Math.max(1, L.E1 - L.D1);
+    L.j0 = clamp(sE * (L.F1 - L.E1) / (L.c1 + (H - RISE_Y1)), 0.3, 2.9);
+    // sprat 01 na visini očiju (za "Kako radimo" u indeksu)
+    var y1 = CYL.floorY[0] - 0.4, lo = 0, hi = 1;
+    for (var it = 0; it < 40; it++) { var mid = (lo + hi) / 2; if (lerp(RISE_Y0, RISE_Y1, riseEase(mid)) < y1) lo = mid; else hi = mid; }
+    L.firstFloor = L.D1 + (lo + hi) / 2 * (L.E1 - L.D1);
     // položaji događaja (za usklađivanje videa s muzikom)
-    var seg = 1 / Math.max(1, N), span = L.D1 - L.D0, lo = 0, hi = 1, target = 5 / (L.c1 + 5);
-    for (var it = 0; it < 40; it++) { var mid = (lo + hi) / 2; if (hermite(mid, L.j0, 0) < target) lo = mid; else hi = mid; }
+    var seg = 1 / Math.max(1, N), span = L.D1 - L.D0;
+    lo = 0; hi = 1; var target = (H - RISE_Y1) / (L.c1 + H - RISE_Y1);
+    for (var it2 = 0; it2 < 40; it2++) { var m2 = (lo + hi) / 2; if (hermite(m2, L.j0, 0) < target) lo = m2; else hi = m2; }
     L.ev = {
       plunge: L.A0 + Math.sqrt(L.c0 / (L.c0 + 5)) * (L.A1 - L.A0),
       land: L.C0 + L.rl * (L.D0 - L.C0),
@@ -203,20 +227,53 @@
       switches: projects.slice(1).map(function (p, k) { return L.D0 + (k + 1) * seg * span; }),
       slot: L.D0 + (1 - seg * 0.25) * span,
       launch: L.D1,
+      floors: L.firstFloor,
       exit: L.E1 + (lo + hi) / 2 * (L.F1 - L.E1)
     };
-    if (stage) stage.resize();
+    // vožnja uz zid: na uskom ekranu kamera stoji dalje od zida i klizi bočno duž teksta sprata koji prolazi
+    var portrait = L.vw < L.vh;
+    L.riseBack = portrait ? 4.0 : 1.2;
+    L.riseDelta = portrait ? 6.0 : 3.6;
+    L.sweep = CYL.floorY.map(function () { return 0; }); L.sweep0 = 0;
+    if (stage) {
+      stage.resize();
+      var phi = Math.atan(Math.tan(L.fovRise * DEG / 2) * L.vw / L.vh), b = L.riseBack, sp = Math.sin(phi);
+      var tt = b * Math.cos(phi) + Math.sqrt(CYL.R * CYL.R - b * b * sp * sp);
+      var arc = 2 * Math.atan2(tt * sp, -b + tt * Math.cos(phi));          // vidljivi luk zida (radijani)
+      L.sweep = CYL.floorY.map(function (fy, fi) { return Math.max(0, stage.bandSpan(fi + 1) - 0.78 * arc); });
+      L.sweep0 = riseSweep(RISE_Y0);
+      // tekst svakog sprata stoji ispred kamere u trenutku kad je kamera u visini sprata
+      CYL.floorY.forEach(function (fy, fi) {
+        var y = fy - FLOOR_EYE, s0 = riseInv((y - RISE_Y0) / (RISE_Y1 - RISE_Y0));
+        stage.alignBand(fi + 1, riseYaw(s0, y));
+      });
+      stage.alignBand(0, ROOM);
+    }
+    L.sweepEnd = riseSweep(RISE_Y1) - L.sweep0;
   }
+  var FLOOR_EYE = 0.6;
+  function riseSweep(y) {
+    var o = 0;
+    for (var i = 0; i < CYL.floorY.length; i++) o += L.sweep[i] * (smooth((y - (CYL.floorY[i] - FLOOR_EYE - L.riseDelta)) / (2 * L.riseDelta)) - 0.5);
+    return o;
+  }
+  function riseYaw(s, y) { return ROOM + (N - 1) * 0.42 + 0.9 * s + riseSweep(y) - L.sweep0; }
 
   /* ---------------- 3D scena ---------------- */
   var stage = null, canvas = $('[data-zoe]');
+  // bez WebGL-a stranica prelazi u običan raspored (sav tekst vidljiv)
+  function noWebgl() {
+    root.classList.remove('x3d'); root.classList.add('no-webgl'); stage = null;
+    [openTitle, cue, endInner, card].forEach(function (el) { if (el) el.removeAttribute('style'); });
+    if (started) measure();
+  }
   function initStage() {
-    if (!canvas || !Z || !Z.supported()) { root.classList.add('no-webgl'); return; }
+    if (!canvas || !Z || !Z.supported()) { noWebgl(); return; }
     try {
-      var opts = { preserve: CAPTURE, onLost: function () { root.classList.add('no-webgl'); } };
+      var opts = { preserve: CAPTURE, onLost: noWebgl, services: SERVICES, steps: STEPS, slogan: SLOGAN, motion: !reduced };
       if (CAPTURE) { opts.maxDpr = parseFloat(query.get('dpr')) || undefined; opts.atlas = parseInt(query.get('atlas'), 10) || undefined; opts.dust = parseInt(query.get('dust'), 10) || undefined; }
       stage = Z.create(canvas, opts);
-    } catch (e) { console.warn('[DigitalAdvero] 3D scena nije pokrenuta:', e && e.message); stage = null; root.classList.add('no-webgl'); return; }
+    } catch (e) { console.warn('[DigitalAdvero] 3D scena nije pokrenuta:', e && e.message); stage = null; noWebgl(); return; }
     var urls = projects.map(function (p) { return p.coverSm; });
     projects.forEach(function (p) { if (p.tpl) $$('img', p.tpl.content).forEach(function (img, k) { if (k > 0 && !img.classList.contains('is-phone')) urls.push(img.getAttribute('src')); }); });
     stage.imagesReady = stage.loadImages(urls);
@@ -230,8 +287,8 @@
   function coverFor(p) { return (L.vw < 860 ? p.coverSm : p.cover); }
   function cardRect() {
     var vw = L.vw, vh = L.vh, mobile = vw < 860;
-    var w = mobile ? vw * 0.84 : Math.min(vw * 0.36, 760), h = w / 1.6;
-    return { x: (vw - w) / 2, y: mobile ? vh * 0.16 : vh * 0.12, w: w, h: h };
+    var w = mobile ? vw * 0.86 : Math.min(vw * 0.4, 820), h = w / 1.6;
+    return { x: (vw - w) / 2, y: mobile ? vh * 0.15 : vh * 0.11, w: w, h: h };
   }
   function quadMatrix(w, h, q) {
     var x0 = q[0][0], y0 = q[0][1], x1 = q[1][0], y1 = q[1][1], x2 = q[2][0], y2 = q[2][1], x3 = q[3][0], y3 = q[3][1];
@@ -305,6 +362,7 @@
     var c = $('[data-modal-content]', modal); c.innerHTML = '';
     if (p.tpl) c.appendChild(p.tpl.content.cloneNode(true));
     $('[data-modal-demo]', modal).hidden = !p.isDemo;
+    var like = $('[data-contact-open]', modal); if (like) like.setAttribute('data-interest', p.title);
     $('.modal__panel', modal).scrollTop = 0;
   }
   function openModal(i) { fillModal(i); showModal(modal); }
@@ -318,7 +376,7 @@
   $('[data-modal-next]', modal).addEventListener('click', function () { fillModal((modalIndex + 1) % N); });
   doc.addEventListener('click', function (e) {
     var b = e.target.closest('[data-contact-open]');
-    if (b) { e.preventDefault(); if (!modal.hidden) hideModal(modal, true); openContact(b.getAttribute('data-interest')); }
+    if (b) { e.preventDefault(); if (!modal.hidden) hideModal(modal, true); if (body.classList.contains('index-open')) toggleIndex(false); openContact(b.getAttribute('data-interest')); }
   });
   card.addEventListener('click', function () { if (active >= 0) openModal(active); });
   doc.addEventListener('keydown', function (e) {
@@ -336,25 +394,27 @@
   });
 
   /* ---------------- indeks i navigacija ---------------- */
-  var idxBtn = $('[data-index-toggle]'), idxPanel = $('[data-index-panel]');
+  var idxBtn = $('[data-index-toggle]'), idxPanel = $('[data-index-panel]'), idxLabel = $('[data-index-label]') || idxBtn;
   function toggleIndex(open) {
     open = open === undefined ? !body.classList.contains('index-open') : open;
     body.classList.toggle('index-open', open); root.classList.toggle('index-open', open);
     idxBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     idxPanel.setAttribute('aria-hidden', open ? 'false' : 'true');
-    idxBtn.textContent = open ? 'Zatvori' : 'Indeks';
+    idxLabel.textContent = open ? 'Zatvori' : 'Indeks';
     if (lenis) { if (open) lenis.stop(); else lenis.start(); }
   }
   idxBtn.addEventListener('click', function () { toggleIndex(); });
-  function capCenter(sec) { var c = $('[data-cap]', sec); return c ? absTop(c) + c.offsetHeight / 2 - L.vh / 2 : absTop(sec); }
   function targetFor(id) {
-    if (id === 'pocetak') return 0;
+    if (root.classList.contains('no-webgl')) { var el0 = doc.getElementById(id); return el0 ? absTop(el0) : null; }
+    if (id === 'pocetak' || id === 'o-nama') return 0;
     if (id === 'kontakt') return L.F1 + L.vh * 0.1;
-    var el = doc.getElementById(id); if (!el) return null;
-    if (id === 'projekti') return capCenter(wallIntro);
+    if (id === 'usluge') return L.C0 + (L.D0 - L.C0) * 0.98;
+    if (id === 'projekti') return L.D0 + (L.D1 - L.D0) * (0.5 / N);
+    if (id === 'proces' || id === 'zasto') return L.firstFloor;
     var pi = projects.findIndex(function (p) { return p.el.id === id; });
     if (pi >= 0) return L.D0 + (L.D1 - L.D0) * ((pi + 0.5) / N);
-    return capCenter(el);
+    var el = doc.getElementById(id);
+    return el ? absTop(el) : null;
   }
   doc.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#"]'); if (!a) return;
@@ -367,42 +427,50 @@
 
   /* ---------------- kamera: putanja po skrolu ---------------- */
   var cam = { drift: 0, projSmooth: 0, projVel: 0 };
-  var cardOut = 0, started = false, introStart = 0, last = 0;
-  function hermite(t, m0, m1) { var t2 = t * t, t3 = t2 * t; return (t3 - 2 * t2 + t) * m0 + (-2 * t3 + 3 * t2) + (t3 - t2) * m1; }
+  var cardOut = 0, started = false, last = 0;
+  // yawB: okret vođen skrolom; driftW: koliko spori "plutajući" okret utiče na kadar
   function cameraAt(sy, dt) {
-    var H = Z.CYL.H, pitch = 90 * DEG, back = 0, y, yawB, wallW = 0, fov = L.fov;
-    var yawRoom = 3.4 + cam.projSmooth * 0.42;
-    if (sy <= L.A1) { var d = prog(sy, L.A0, L.A1); y = H + L.c0 - (L.c0 + 5) * d * d; yawB = 0.5 * d * d; }
-    else if (sy <= L.C0) { var q = prog(sy, L.A1, L.C0); y = (H - 5) - (H - 14) * hermite(q, L.m0, 1); yawB = 0.5 + 2.4 * q; }
+    var H = CYL.H, pitch = 90 * DEG, back = 0, y, yawB, wallW = 0, fov = L.fov, driftW = 1, spin = 0, pan = 0;
+    var yawRoom = ROOM + cam.projSmooth * 0.42, yawEnd = ROOM + (N - 1) * 0.42;
+    if (sy <= L.A1) { var d = prog(sy, L.A0, L.A1); y = H + L.c0 - (L.c0 + 5) * d * d; yawB = 0.6 * d * d; spin = yawB; }
+    else if (sy <= L.C0) { var q = prog(sy, L.A1, L.C0); y = (H - 5) - (H - 14) * hermite(q, L.m0, 1); yawB = 0.6 + (TAU - 0.6) * (0.3 * q + 0.7 * eio(q)); spin = yawB; }
     else if (sy <= L.D0) {
-      // pad bez kočenja do dna, tvrdi doskok, pa nagli zaokret kamere prema zidu
-      var r = prog(sy, L.C0, L.D0), up = prog(r, L.rl, 1), e = eio(up);
-      y = lerp(9, 2.6, clamp(r / L.rl, 0, 1));
-      pitch = lerp(90, 4, eio(prog(r, L.rl * 0.85, 0.92))) * DEG;
-      back = 3.6 * e; yawB = 2.9 + 0.5 * eio(r); wallW = up; fov = lerp(L.fov, L.fovRoom, e);
+      // pad bez kočenja do dna, tvrdi doskok, pa nagli zaokret kamere prema zidu usluga
+      var r = prog(sy, L.C0, L.D0), settle = L.rl + 0.36, up = prog(r, L.rl, settle), e = eio(up);
+      y = r < L.rl ? lerp(9, 2.6, r / L.rl) : lerp(2.6, ROOM_Y, e);
+      pitch = lerp(90, ROOM_PITCH, eio(prog(r, L.rl * 0.9, L.rl + 0.26))) * DEG;
+      back = 3.6 * e; yawB = TAU + CYL.roomYaw * eio(prog(r, 0, settle)); wallW = up; fov = lerp(L.fov, L.fovRoom, e);
+      driftW = 1 - eio(prog(r, 0, settle));
     }
-    else if (sy <= L.D1) { y = 2.6; pitch = 4 * DEG; back = 3.6; yawB = yawRoom; wallW = 1; fov = L.fovRoom; }
+    else if (sy <= L.D1) { y = ROOM_Y; pitch = ROOM_PITCH * DEG; back = 3.6; yawB = yawRoom; wallW = 1; fov = L.fovRoom; driftW = 0; }
     else if (sy <= L.E1) {
-      // polijetanje: kamera se okrene nadolje i ubrzava uz okno
-      var s = prog(sy, L.D1, L.E1), k = eio(s / 0.35);
-      pitch = lerp(4, 90, k) * DEG; back = 3.6 * (1 - k); y = lerp(2.6, H - 5, s * s);
-      yawB = yawRoom + 2.4 * eio(s); wallW = 1 - k; fov = lerp(L.fovRoom, L.fov, k);
+      // vožnja uz zid: kamera gleda u zid i penje se pored spratova 01 → 06
+      var s = prog(sy, L.D1, L.E1), k = eio(s / 0.16);
+      pitch = lerp(ROOM_PITCH, -4, k) * DEG; back = lerp(3.6, L.riseBack, k);
+      y = lerp(RISE_Y0, RISE_Y1, riseEase(s));
+      yawB = riseYaw(s, y); fov = lerp(L.fovRoom, L.fovRise, k); driftW = 0;
     }
-    else { var f = prog(sy, L.E1, L.F1); y = lerp(H - 5, H + L.c1, hermite(f, L.j0, 0)); yawB = yawRoom + 2.4 + 0.4 * f; }
-    if (!reduced) cam.drift += dt * 0.035 * (1 - clamp(wallW, 0, 1));
-    var yaw = yawB + cam.drift;
-    return { x: -back * Math.sin(yaw), y: y, z: back * Math.cos(yaw), yaw: yaw, pitch: pitch, fov: fov };
+    else {
+      // izlaz: kamera prelazi vrh tornja i spušta pogled u okno
+      var f = prog(sy, L.E1, L.F1), g = eio(prog(f, 0, 0.78));
+      y = lerp(RISE_Y1, H + L.c1, hermite(f, L.j0, 0));
+      pitch = lerp(-4, 90, g) * DEG + L.endTilt * g; back = lerp(L.riseBack, 0, g); pan = L.endPan * g;
+      yawB = yawEnd + 0.9 + L.sweepEnd + 0.5 * f; fov = lerp(L.fovRise, L.fov, g); driftW = eio(f);
+    }
+    if (!reduced && driftW > 0) cam.drift += dt * 0.035;
+    var yaw = yawB + Math.sin(cam.drift) * 0.4 * driftW;     // spori, ograničeni zanos kamere dok se ne skrola
+    return { x: -back * Math.sin(yaw), y: y, z: back * Math.cos(yaw), yaw: yaw, pitch: pitch, pan: pan, fov: fov, wallW: wallW, spin: spin };
   }
 
   /* ---------------- akcija: udari, trešnja kamere, brzina ---------------- */
-  var MOTION = !reduced, BLUE = [0.55, 0.66, 1.0];
-  var act = { kick: 0, flash: 0, flashCol: BLUE, fovK: 0, fovV: 0, dip: 0, dipV: 0, glitch: 0, speed: 0,
-    vel: [0, 0, 0], yawRate: 0, pitchRate: 0, prev: null, ev: null, spill: BLUE.slice(), spillAmt: 0 };
+  var MOTION = !reduced;
+  var act = { kick: 0, flash: 0, flashCol: ORANGE, fovK: 0, fovV: 0, dip: 0, dipV: 0, glitch: 0, speed: 0,
+    vel: [0, 0, 0], yawRate: 0, pitchRate: 0, prev: null, ev: null, spill: ORANGE.slice(), spillAmt: 0 };
   // kick: trešnja, flash: bljesak, fovPunch: udar zuma (°), dip: propadanje kamere (jedinice), glitch: digitalni kvar slike
   function hit(kick, flash, fovPunch, col, dip, glitch) {
     if (!MOTION || !started) return;
     act.kick = Math.max(act.kick, kick);
-    if (flash >= act.flash * 0.6) act.flashCol = col || BLUE;
+    if (flash >= act.flash * 0.6) act.flashCol = col || ORANGE;
     act.flash = Math.max(act.flash, flash);
     act.fovV += (fovPunch || 0) * 24;
     act.dipV += (dip || 0) * 14;
@@ -411,19 +479,24 @@
   function nz(t, s) { return Math.sin(t + s) * 0.5 + Math.sin(t * 1.73 + s * 1.3) * 0.3 + Math.sin(t * 2.71 + s * 2.1) * 0.2; }
 
   function events(sy, c) {
-    var H = Z.CYL.H, ev = { sy: sy, y: c.y, r: prog(sy, L.C0, L.D0), card: cardOut }, p = act.ev;
+    var H = CYL.H, ev = { sy: sy, y: c.y, r: prog(sy, L.C0, L.D0), card: cardOut }, p = act.ev;
     act.ev = ev;
     if (!p) return;
-    var accent = active >= 0 ? projects[active].rgb : BLUE;
+    var accent = active >= 0 ? projects[active].rgb : ORANGE;
     if ((p.y > H) !== (c.y > H)) {
-      if (sy < L.C0) { if (c.y <= H) hit(0.8, 0.34, 9, BLUE, 0, 0.5); else hit(0.35, 0.12, -4, BLUE, 0, 0.3); }   // poniranje u okno / povratak
-      else if (sy > L.D1) { if (c.y > H) hit(0.85, 0.55, 12, BLUE, 0, 0.6); else hit(0.4, 0.15, -5, BLUE, 0, 0.3); } // izlaz iz okna / povratak
+      if (sy < L.C0) { if (c.y <= H) hit(0.8, 0.34, 9, ORANGE, 0, 0.5); else hit(0.35, 0.12, -4, ORANGE, 0, 0.3); }   // poniranje u okno / povratak
+      else if (sy > L.D1) { if (c.y > H) hit(0.85, 0.5, 12, ORANGE, 0, 0.6); else hit(0.4, 0.15, -5, ORANGE, 0, 0.3); } // izlaz iz okna / povratak
     }
-    if (p.r < L.rl && ev.r >= L.rl) hit(1.0, 0.3, -8, BLUE, -0.42, 0.45);              // tvrdi doskok na dno
-    else if (p.r >= L.rl && ev.r < L.rl) hit(0.4, 0.12, 5, BLUE, 0, 0.2);
-    if (p.card < 0.5 && cardOut >= 0.5) { hit(0.5, 0.22, -6, accent, 0, 0.8); glitchCard(); } // kartica skida se sa zida
-    if (p.card >= 0.5 && cardOut < 0.5) hit(0.55, 0.16, 5, accent, -0.12, 0.5);         // kartica se vraća na zid
-    if ((p.sy < L.D1) !== (sy < L.D1)) hit(0.45, 0.1, 5, BLUE, 0, 0.25);                 // polijetanje / povratak u sobu
+    // prolazak pored sprata: kratak otkucaj (odbrojavanje na putu dolje, koraci na putu gore)
+    for (var fi = 0; fi < CYL.floorY.length; fi++) {
+      var fy = CYL.floorY[fi];
+      if ((p.y > fy) !== (c.y > fy) && Math.abs(p.y - c.y) < 8) hit(0.22, 0.09, c.y < p.y ? 3 : -2, ORANGE, 0, 0.18);
+    }
+    if (p.r < L.rl && ev.r >= L.rl) hit(1.0, 0.36, -8, ORANGE, -0.42, 0.45);             // tvrdi doskok na DA znak
+    else if (p.r >= L.rl && ev.r < L.rl) hit(0.4, 0.12, 5, ORANGE, 0, 0.2);
+    if (p.card < 0.5 && cardOut >= 0.5) { hit(0.5, 0.22, -6, accent, 0, 0.8); glitchCard(); } // kartica se skida sa zida
+    if (p.card >= 0.5 && cardOut < 0.5) hit(0.55, 0.16, 5, accent, -0.12, 0.5);          // kartica se vraća na zid
+    if ((p.sy < L.D1) !== (sy < L.D1)) hit(0.45, 0.1, 5, ORANGE, 0, 0.25);                 // polazak uz zid / povratak u sobu
   }
 
   /* ---------------- glavna petlja ---------------- */
@@ -431,7 +504,7 @@
     requestAnimationFrame(frame);
     var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now;
     if (lenis) lenis.raf(now);
-    if (!started) return;
+    if (!started || !stage) return;          // bez 3D scene stranica je običan dokument
     var sy = window.scrollY, vh = L.vh, vw = L.vw, t = now / 1000;
 
     // projekti: aktivni indeks
@@ -460,7 +533,7 @@
       act.vel[0] = lerp(act.vel[0], clamp((c.x - P0.x) / dt, -200, 200), kv);
       act.vel[1] = lerp(act.vel[1], clamp((c.y - P0.y) / dt, -200, 200), kv);
       act.vel[2] = lerp(act.vel[2], clamp((c.z - P0.z) / dt, -200, 200), kv);
-      act.yawRate = lerp(act.yawRate, clamp((c.yaw - P0.yaw) / dt, -12, 12), kv);
+      act.yawRate = lerp(act.yawRate, clamp(wrapPi(c.yaw - P0.yaw) / dt, -12, 12), kv);
       act.pitchRate = lerp(act.pitchRate, clamp((c.pitch - P0.pitch) / dt, -12, 12), kv);
     }
     act.prev = c;
@@ -478,13 +551,13 @@
     if (stage) {
       var sc = stage.cam;
       sc.x = c.x; sc.y = c.y + (MOTION ? act.dip : 0); sc.z = c.z; sc.yaw = c.yaw;
-      sc.pitch = c.pitch + shP; sc.pan = shY; sc.roll = shR + bank; sc.fov = fovF;
+      sc.pitch = c.pitch + shP; sc.pan = c.pan + shY; sc.roll = shR + bank; sc.fov = fovF;
       stage.matrices();
     }
 
     // kartica (prati panel na zidu, pa lebdi ispred kamere)
-    if (stage && cardOut <= 0.001 && wp < 0.5) srcPanel = stage.panelAt(1, 3.4 + cam.drift - Z.CYL.step * 1.2);
-    if (stage && popOut <= 0.001) retPanel = stage.panelAt(1, c.yaw + Z.CYL.step * 1.0);
+    if (stage && cardOut <= 0.001 && wp < 0.5) srcPanel = stage.panelAt(1, ROOM - CYL.step * 1.2);
+    if (stage && popOut <= 0.001) retPanel = stage.panelAt(1, c.yaw + CYL.step * 1.0);
     var tgtPanel = wp > 0.5 ? retPanel : srcPanel;
     if (stage) { stage.src.index = tgtPanel; stage.src.cell = stage.cellOf(active); stage.src.hide = cardOut > 0.015 ? 1 : 0; }
     if (cardOut > 0.001 && sy > L.C0) {
@@ -503,7 +576,7 @@
     } else { card.style.opacity = 0; card.classList.remove('is-out'); }
     stageEl.classList.toggle('is-live', cardOut > 0.6);
 
-    // efekti slike: zamućenje pokreta, razdvajanje boja, bljesak, vjetar, svjetlo projekta na podu
+    // efekti slike: zamućenje pokreta, razdvajanje boja, bljesak, vjetar, svjetlo projekta na podu, LED trake
     if (stage) {
       var fx = stage.fx, SHUT = 1 / 30, fovy = fovF * DEG, fovx = 2 * Math.atan(Math.tan(fovy / 2) * vw / vh);
       var fw = [Math.sin(c.yaw) * Math.cos(c.pitch), -Math.sin(c.pitch), -Math.cos(c.yaw) * Math.cos(c.pitch)];
@@ -517,41 +590,41 @@
       fx.vignette = 0.58 + sp * 0.12 + kk * 0.08;
       fx.wind = 5 + sp * 6;
       fx.dust = 0.8 + sp * 0.5;
-      var acc = active >= 0 ? projects[active].rgb : BLUE;
+      var acc = active >= 0 && cardOut > 0.05 ? projects[active].rgb : ORANGE;
       for (var ch = 0; ch < 3; ch++) act.spill[ch] = damp(act.spill[ch], acc[ch], 5, dt);
       act.spillAmt = damp(act.spillAmt, cardOut, 4, dt);
       fx.spill = act.spill; fx.spillAmt = act.spillAmt * 0.85;
+      // LED: traka u sobi utihne dok su projekti vani; sprat pored kamere zasvijetli
+      var bb = stage.bandBright;
+      bb[0] = 1 - 0.9 * act.spillAmt;
+      for (var fi = 0; fi < CYL.floorY.length; fi++) { var dyf = (c.y - CYL.floorY[fi]) / 4.5; bb[fi + 1] = 0.55 + 0.65 * Math.exp(-dyf * dyf); }
     }
 
-    // otvaranje: naslov putuje dolje lijevo i nestaje
+    // naslov: leži na otvoru tornja — raste i nestaje dok kamera ponire kroz njega
+    var hd = c.y - CYL.H, ts = hd > 0.05 ? clamp(L.c0 / hd, 0.2, 8) : 8;
+    var tp = clamp((ts - 1.05) / 1.25, 0, 1);
+    openTitle.style.transform = 'translate(-50%,-50%) rotate(' + (-c.spin).toFixed(4) + 'rad) scale(' + ts.toFixed(4) + ')';
+    openTitle.style.opacity = sy > L.A1 ? 0 : (1 - smooth(tp)).toFixed(3);
     var d = prog(sy, L.A0, L.A1);
-    var m = eio(d / 0.6), sc2 = lerp(1, vw < 860 ? 0.5 : 0.36, m);
-    var x0 = (vw - L.tw) / 2, y0 = (vh - L.th) / 2, x1 = vw < 860 ? 20 : vw * 0.034, y1 = vh - L.th * sc2 - vh * 0.08;
-    openTitle.style.transform = 'translate3d(' + lerp(x0, x1, m).toFixed(1) + 'px,' + lerp(y0, y1, m).toFixed(1) + 'px,0) scale(' + sc2.toFixed(4) + ')';
-    var fadeP = prog(d, 0.3, 0.8), n = titleChars.length;
-    for (var i = 0; i < n; i++) titleChars[i].style.opacity = d > 0.001 ? (1 - smooth((fadeP * (n + 4) - i) / 4)).toFixed(3) : '';
-    var sub = $('.j-sub', openTitle); sub.style.opacity = d > 0.001 ? (1 - smooth(d / 0.25)).toFixed(3) : '';
     cue.style.opacity = d > 0.001 ? (1 - smooth(d / 0.1)).toFixed(3) : '';
     body.classList.toggle('at-open', d < 0.45);
     header.classList.toggle('is-dim', d > 0.3);
-
-    // natpisi: vidljivi kad su blizu sredine ekrana
-    for (var k2 = 0; k2 < L.caps.length; k2++) {
-      var cp = L.caps[k2], center = cp.top + cp.h / 2 - sy;
-      cp.el.style.opacity = (1 - smooth((Math.abs(center - vh * 0.5) - vh * 0.22) / (vh * 0.26))).toFixed(3);
-    }
 
     // završni ekran
     var ep = prog(sy, L.E1 + vh * 0.45, L.F1);
     endInner.style.opacity = ep.toFixed(3);
     endInner.style.transform = 'translate3d(0,' + ((1 - eo3(ep)) * 40).toFixed(1) + 'px,0)';
+    endInner.style.visibility = ep > 0.01 ? 'visible' : 'hidden';
 
     if (stage && !doc.hidden) stage.render(t, dt);
   }
 
   /* ---------------- pokretanje ---------------- */
   var fontsReady = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
-  var fontLoads = doc.fonts && doc.fonts.load ? Promise.all([doc.fonts.load('400 64px "Instrument Serif"'), doc.fonts.load('italic 400 64px "Instrument Serif"'), doc.fonts.load('500 16px "Geist"')]).catch(function () {}) : Promise.resolve();
+  var fontLoads = doc.fonts && doc.fonts.load ? Promise.all([
+    doc.fonts.load('800 64px "Archivo Expanded"', 'DIGITALADVERO ČĆŠŽĐ'), doc.fonts.load('700 16px "Archivo Expanded"'),
+    doc.fonts.load('500 16px "Inter Tight"', 'Aa čćšžđ'), doc.fonts.load('600 16px "Inter Tight"')
+  ]).catch(function () {}) : Promise.resolve();
   Promise.race([Promise.all([fontsReady, fontLoads]), wait(2500)]).then(function () {
     initStage();
     measure();
@@ -559,7 +632,7 @@
     else window.__DA.imagesLoaded = true;
     return wait(CAPTURE ? 0 : 60);
   }).then(function () {
-    started = true; introStart = performance.now();
+    started = true;
     openSec.classList.add('is-ready');
     if (canvas) canvas.classList.add('is-ready');
   });
@@ -572,8 +645,9 @@
   window.__DA = {
     capture: CAPTURE, imagesLoaded: false,
     isStarted: function () { return started; },
-    layout: function () { measure(); return { A0: L.A0, A1: L.A1, C0: L.C0, D0: L.D0, D1: L.D1, E1: L.E1, F1: L.F1, why: L.why, vh: L.vh, caps: L.caps.map(function (c) { return { top: c.top, h: c.h }; }), n: N, ev: L.ev }; },
+    layout: function () { measure(); return { A0: L.A0, A1: L.A1, C0: L.C0, D0: L.D0, D1: L.D1, E1: L.E1, F1: L.F1, vh: L.vh, n: N, ev: L.ev }; },
     openProject: openModal, closeProject: function () { hideModal(modal, true); },
+    atlas: function (text) { return stage ? (text ? stage.textAtlas.canvas : stage.atlas.canvas).toDataURL('image/png') : null; },
     state: function () { return { y: stage ? stage.cam.y : 0, fov: stage ? stage.cam.fov : 0, speed: act.speed, kick: act.kick, flash: act.flash, blur: stage ? stage.fx.blur : 0, card: cardOut }; }
   };
 })();

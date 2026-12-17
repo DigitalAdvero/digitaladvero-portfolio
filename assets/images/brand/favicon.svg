@@ -1,18 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <radialGradient id="core" cx="40%" cy="36%" r="62%">
-      <stop offset="0" stop-color="#d6deff"/>
-      <stop offset=".42" stop-color="#3d6bff"/>
-      <stop offset="1" stop-color="#14207a"/>
-    </radialGradient>
-    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#3d6bff" stop-opacity=".55"/>
-      <stop offset="1" stop-color="#3d6bff" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="64" height="64" rx="15" fill="#05060b"/>
-  <circle cx="32" cy="32" r="26" fill="url(#glow)"/>
-  <circle cx="32" cy="32" r="21.5" fill="none" stroke="#8fa6ff" stroke-opacity=".5" stroke-width="1.6"/>
-  <circle cx="32" cy="32" r="15.5" fill="none" stroke="#8fa6ff" stroke-opacity=".28" stroke-width="1.2"/>
-  <circle cx="32" cy="32" r="10.5" fill="url(#core)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a0a0a"/><g transform="translate(8.17 17.78) scale(.2172)"><path fill="#fff" d="M2 1H81C112 1 130 20 136 42.5L103 98C92.5 117.5 82 130 62 130H2V67H32V101H80C99.5 101 111.5 82 111.5 61.5C111.5 42 100 30.5 82 30.5H2Z"/><path fill="#ff5a1f" d="M100 130L161 33L217.5 130H185L159 85L130 130Z"/></g></svg>

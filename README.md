@@ -9,25 +9,27 @@ Samostalna (standalone) portfolio web stranica za predstavljanje agencije **Digi
 
 ## Kako stranica radi
 
-Cijela stranica je **jedno neprekidno putovanje** kroz 3D okno sačinjeno od ekrana (WebGL), vođeno skrolanjem, snimljeno „kao akcioni film“:
+Cijela stranica je **jedno neprekidno putovanje** kroz 3D toranj sačinjen od ekrana (WebGL), vođeno skrolanjem, u bojama brenda (crna, bijela, narandžasta #ff5a1f) i s istim pismom kao glavna stranica (Inter Tight i Archivo Expanded).
 
-- **Ekrani svijetle kao televizori** — sjaj (bloom), sken-linije, treperenje, ponegdje ugašen ili prigušen ekran, a okno tamni u dubini.
-- **Tamna, filmska scena** — sjene, vinjeta, filmsko zrno, plavi anamorfni odsjaj i zrake svjetla koje se dižu s poda.
-- **Vjetar uvis** — hiljade čestica struje kroz okno; što je kamera brža, to su tragovi duži.
-- **Akciona kamera** — trešnja „iz ruke“, tutnjava pri brzini, udari (poniranje u okno, tvrdi doskok na dno, skidanje ekrana sa zida, svaka promjena projekta, izlaz iz okna), nagli zaokreti s prebačajem, zamućenje pokreta, razdvajanje boja i bljeskovi u boji projekta.
-- Posjetioci s uključenom postavkom „smanjeno kretanje“ dobijaju mirnu verziju bez trešnje, bljeskova i zamućenja.
+Informacije nosi sama scena, bez natpisa preko sredine ekrana:
 
-| # | Faza putovanja | Šta se dešava |
-|---|----------------|---------------|
-| 01 | DigitalAdvero | Pogled odozgo u okno (zoetrop) i naziv „DigitalAdvero“ s kratkim opisom |
-| 02 | O nama | Kamera se spušta niz okno i rotira; natpis „Svaki ekran je jedno digitalno rješenje.“ |
-| 03 | Naše usluge | Natpis s 9 usluga dok se plavi pod na dnu približava |
-| 04 | Portfolio / Projekti | Kamera se podiže prema zakrivljenom zidu; ekrani se jedan po jedan skidaju sa zida (indeks desno, naslov dolje lijevo) |
-| 05 | Zašto DigitalAdvero? | Kamera se vraća gore kroz okno; natpis s 5 prednosti |
-| 06 | Kako radimo? | Natpis sa 6 faza rada |
-| 07 | Kontakt | Izlaz iznad okna: „Vaš projekat, sljedeći na zidu.“ i dugme „Započnite projekat“ (kontakt podaci i forma) |
+- **Usluge** kruže na dva LED prstena oko otvora tornja, a nakon doskoka stoje na zidu usluga kao plakati (po jedan ekran za svaku uslugu).
+- **Koraci rada** su šest svijetlećih spratova u oknu: na putu dolje se odbrojavaju (06 → 01), a na putu gore kamera vozi uz zid i čita ih redom (01 → 06).
+- **Slogan** „Digitalizujemo vaš biznis“ teče LED trakom u dnu tornja.
+- **DA znak** svijetli na podu kao veliki LED ekran i baca narandžaste zrake uvis kroz okno.
 
-Gore desno je „Indeks“ — brza navigacija do svake faze i svakog projekta.
+Filmska obrada: ekrani svijetle kao televizori (sjaj, sken-linije, treperenje), čestice struje uvis kroz okno, kamera ima trešnju „iz ruke“, udare (poniranje, doskok na DA znak, skidanje ekrana sa zida, izlaz iz okna), zamućenje pokreta i narandžaste bljeskove. Posjetioci s uključenom postavkom „smanjeno kretanje“ dobijaju mirnu verziju bez trešnje, bljeskova, zamućenja i pokretnih LED traka.
+
+| Faza putovanja | Šta se dešava |
+|----------------|---------------|
+| Početak | Pogled odozgo u toranj: naziv „DigitalAdvero“ leži na otvoru, oko njega kruže usluge, a na dnu okna svijetli DA znak |
+| Ponor | Kamera ponire kroz naziv i pada niz okno pored spratova 06 → 01 |
+| Usluge | Tvrdi doskok na DA znak, pa zaokret prema zidu usluga i LED traci sa sloganom |
+| Projekti | Ekrani se jedan po jedan skidaju sa zida (indeks desno, naslov i opis dolje lijevo) |
+| Kako radimo | Kamera vozi uz zid i čita spratove 01 → 06 (na mobitelu klizi bočno duž teksta) |
+| Kontakt | Izlaz iznad tornja: „Vaš projekat, sljedeći na zidu.“, dugme „Započnite projekat“ i kontakt podaci |
+
+Gore desno su „Indeks“ (brza navigacija do svake faze i svakog projekta) i dugme „Započnite projekat“.
 
 > **Važno o projektima:** šest prikazanih projekata su **demo koncepti** s izmišljenim brendovima (Lumea, Marena, Kovir, Vigor, Atrio, Verdea). Na stranici su jasno označeni oznakom „Demo koncept“ i ne predstavljaju stvarne klijente. Zamijenite ih stvarnim projektima kada budete spremni (upute ispod).
 
@@ -42,9 +44,9 @@ digitaladvero-portfolio/
 │   ├── js/
 │   │   ├── config.js       ← ★ VAŠI KONTAKT PODACI I DRUŠTVENE MREŽE
 │   │   ├── main.js         ← kamera po skrolu, projekti, indeks, forma
-│   │   ├── stage.js        ← 3D scena (okno, zid od ekrana, čestice, filmska obrada slike)
+│   │   ├── stage.js        ← 3D scena (toranj od ekrana, LED trake, DA znak, čestice, filmska obrada slike)
 │   │   └── vendor/         ← Lenis (glatko skrolanje, MIT licenca)
-│   ├── fonts/              ← Instrument Serif i Geist (OFL licenca, lokalno)
+│   ├── fonts/              ← Inter Tight i Archivo Expanded (OFL licenca, lokalno); Geist koriste demo stranice
 │   └── images/
 │       ├── projects/       ← slike projekata (po jedna mapa za svaki projekat)
 │       ├── brand/          ← favicon i ikone
@@ -70,7 +72,7 @@ social: {
 ```
 
 - Polja koja ostavite prazna (`""`) se jednostavno ne prikazuju.
-- Dok kontakt nije upisan, na lokalnom pregledu vidite žutu napomenu u donjem lijevom uglu (na objavljenoj stranici se ne prikazuje).
+- Dok kontakt nije upisan, na lokalnom pregledu vidite narandžastu napomenu u donjem lijevom uglu (na objavljenoj stranici se ne prikazuje).
 
 **Kontakt forma** radi na jedan od dva načina:
 1. **Bez dodatnih servisa (zadano):** klik na „Pošalji upit“ otvara e-mail program posjetioca s već popunjenom porukom na vašu adresu iz polja `email` (ili WhatsApp, ako e-mail nije upisan).
@@ -175,12 +177,14 @@ Svaka nova izmjena koju pošaljete na GitHub automatski se objavljuje na Vercelu
 4. **Za stvarne projekte obrišite** `<span class="badge">Demo koncept</span>` iz bloka. Prozor s detaljima tada automatski skriva napomenu o demo konceptu.
 5. Indeks, lista projekata i 3D zid automatski preuzimaju novi projekat i njegove slike — ništa drugo ne trebate mijenjati.
 
-Kada dodate stvarne projekte, demo koncepte možete obrisati (cijeli `<article>` blok i odgovarajuću mapu slika). Ako uklonite sve demo koncepte, obrišite i napomenu `<p class="demo-note">…</p>` na početku sekcije projekata.
+Kada dodate stvarne projekte, demo koncepte možete obrisati (cijeli `<article>` blok i odgovarajuću mapu slika). Ako uklonite sve demo koncepte, obrišite i napomenu o demo konceptima (`<p class="j-text__p">` s oznakom „Demo koncept“) na početku sekcije projekata.
 
 ## 7. Uređivanje tekstova i boja
 
-- **Tekstovi** (naslov, natpisi tokom putovanja, završni ekran) nalaze se u `index.html`; svaka faza je označena komentarom (`01 — DigitalAdvero`, `02 — O nama` …).
-- **Boje i fontovi** su na vrhu `assets/css/style.css` (sekcija „02. Varijable“).
+- **Tekstovi** se nalaze u `index.html`; svaka faza je označena komentarom. Tekst sekcija O nama, Usluge i Kako radimo je u HTML-u (za Google i čitače ekrana), a u 3D prikazu ga nosi scena.
+- **Usluge u 3D sceni** dolaze iz liste `data-services` u `index.html`: atribut `data-short` je kratki naziv na prstenima i plakatima, `data-screen` bira grafiku plakata (`web`, `marketing`, `design`, `identity`, `promo`, `digital`, `auto`, `sms`, `custom`), a `data-slogan` je tekst LED trake u dnu tornja.
+- **Koraci rada** (spratovi u oknu) dolaze iz liste `data-steps`: naziv u `<b>`, kratki opis u `<span>`. Šest spratova prikazuje prvih šest koraka.
+- **Boje i fontovi** su na vrhu `assets/css/style.css` (sekcija „02. Varijable“); boje 3D scene su na vrhu `assets/js/stage.js` (`ORANGE`).
 - **SEO naslov i opis** su u `<head>` dijelu `index.html` (`<title>` i `<meta name="description">`).
 
 ## Tehničke napomene
@@ -188,12 +192,12 @@ Kada dodate stvarne projekte, demo koncepte možete obrisati (cijeli `<article>`
 - **Performanse:** jedna WebGL2 scena (bez vanjskih biblioteka) za cijelo putovanje; efekti (sjaj, zrake, odsjaj) računaju se u smanjenoj rezoluciji, a zamućenje pokreta samo dok se kamera kreće; slike su u WebP formatu (ukupno manje od 1 MB); fontovi su lokalni. Na mobitelima se automatski smanjuje rezolucija 3D scene i broj čestica.
 - **Jačina efekata** se podešava u `assets/js/main.js` (sekcija „akcija: udari, trešnja kamere, brzina“ — funkcija `hit()` i vrijednosti `sway`, `rum`, `imp`) i u `assets/js/stage.js` (objekat `this.fx`: `bloom`, `rays`, `flare`, `vignette`, `grain`).
 - **Pristupačnost:** semantički HTML, navigacija tastaturom, vidljiv fokus, poštuje postavku „smanjeno kretanje“ (prefers-reduced-motion), opisni `alt` tekstovi.
-- **Rezervni prikaz:** bez WebGL podrške prikazuje se jednostavna CSS verzija zoetropa, a bez JavaScripta sav sadržaj ostaje dostupan kao obična stranica.
+- **Rezervni prikaz:** bez WebGL2 podrške (ili bez JavaScripta) stranica postaje obična stranica sa svim tekstovima, uslugama, projektima i koracima rada.
 - **Podržani preglednici:** savremene verzije Chrome, Edge, Safari i Firefox (desktop i mobilni).
 
 ## Licence
 
-- Fontovi **Instrument Serif** i **Geist / Geist Mono** — SIL Open Font License 1.1 (licence su u `assets/fonts/`).
+- Fontovi **Inter Tight**, **Archivo** (u stranici kao Archivo Expanded, široka varijanta) i **Geist / Geist Mono** (demo stranice) — SIL Open Font License 1.1 (licence su u `assets/fonts/`).
 - **Lenis** (glatko skrolanje) — MIT licenca (`assets/js/vendor/LICENSE-lenis.txt`).
 - Svi vizuali, ilustracije i demo koncepti kreirani su originalno za ovaj projekat, bez fotografija ili materijala trećih strana.
 - Izuzetak je demo **Prijava za posao** (`demo/posao/`): pozadinske fotografije su s Unsplasha (Unsplash licenca, besplatno i za komercijalnu upotrebu), osim fotografija za ugostiteljstvo, trgovinu, zaštitu, čišćenje, dostavu i auto-servis, koje su s Pexelsa (Pexels licenca, besplatno i za komercijalnu upotrebu, navođenje autora nije obavezno), teksture tkanine, kože i drveta napravljene su za ovaj demo, font **Archivo** je pod SIL Open Font License 1.1 (`demo/posao/fonts/`), a QR kod pravi biblioteka Kazuhiko Arase (MIT).

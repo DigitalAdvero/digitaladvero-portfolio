@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>DigitalAdvero — Web stranice, digitalni marketing i automatizacija</title>
   <meta name="description" content="DigitalAdvero kreira moderne web stranice, vizuelne identitete, digitalni marketing, promotivni sadržaj, digitalizaciju i automatizaciju poslovanja te SMS obavijesti za firme koje žele rasti.">
-  <meta name="theme-color" content="#08060a">
+  <meta name="theme-color" content="#0a0a0a">
   <meta name="color-scheme" content="dark">
   <meta name="robots" content="index, follow">
 
@@ -19,28 +19,29 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="bs_BA">
   <meta property="og:site_name" content="DigitalAdvero">
-  <meta property="og:title" content="DigitalAdvero — Digitalna rješenja koja pokreću vaše poslovanje">
-  <meta property="og:description" content="Web stranice, vizuelni identitet, digitalni marketing, promotivni sadržaj, automatizacija i SMS obavijesti — sve na jednom mjestu.">
+  <meta property="og:title" content="DigitalAdvero — Digitalizujemo vaš biznis">
+  <meta property="og:description" content="Web stranice, vizuelni identitet, digitalni marketing, promotivni sadržaj, automatizacija i SMS obavijesti, sve na jednom mjestu.">
   <meta property="og:image" content="assets/images/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="DigitalAdvero — digitalna rješenja">
+  <meta property="og:image:alt" content="DigitalAdvero: toranj od ekrana s uslugama koje kruže oko otvora">
   <meta name="twitter:card" content="summary_large_image">
 
-  <!-- Fontovi (lokalno, bez vanjskih servisa) -->
-  <link rel="preload" href="assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/geist-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- Fontovi (lokalno, bez vanjskih servisa): Inter Tight za tekst, Archivo Expanded za znak i LED natpise -->
+  <link rel="preload" href="assets/fonts/archivo-expanded-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/archivo-expanded-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-tight-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 
   <link rel="stylesheet" href="assets/css/style.css">
-  <script>document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
+  <script>(function (d) { d.className = d.className.replace('no-js', 'js') + (window.WebGL2RenderingContext ? ' x3d' : ' no-webgl'); })(document.documentElement);</script>
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
     "name": "DigitalAdvero",
+    "slogan": "Digitalizujemo vaš biznis.",
     "description": "Digitalna agencija: izrada web stranica, digitalni marketing, grafički dizajn, vizuelni identitet, promotivni sadržaj, digitalizacija i automatizacija poslovanja, SMS marketing i individualna digitalna rješenja.",
     "inLanguage": "bs",
     "hasOfferCatalog": {
@@ -64,83 +65,108 @@
 <body>
   <a class="skip-link" href="#sadrzaj">Preskoči na sadržaj</a>
 
-  <!-- 3D zoetrop: jedno platno iza cijele stranice -->
+  <!-- Znak DigitalAdvero i ikone -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="da-mark" viewBox="2 1 215.5 129">
+      <path d="M2 1H81C112 1 130 20 136 42.5L103 98C92.5 117.5 82 130 62 130H2V67H32V101H80C99.5 101 111.5 82 111.5 61.5C111.5 42 100 30.5 82 30.5H2Z"/>
+      <path style="fill:var(--mark-a,#ff5a1f)" d="M100 130L161 33L217.5 130H185L159 85L130 130Z"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></symbol>
+  </svg>
+
+  <!-- 3D toranj: jedno platno iza cijele stranice -->
   <canvas class="zoe" data-zoe aria-hidden="true"></canvas>
   <div class="zoe-fallback" aria-hidden="true"></div>
 
   <!-- Zaglavlje -->
   <header class="header" data-header>
-    <a class="brand" href="#pocetak" aria-label="DigitalAdvero — na početak">Digital<em>Advero</em></a>
-    <button class="index-toggle" type="button" data-index-toggle aria-expanded="false" aria-controls="indeks">Indeks</button>
+    <a class="brand" href="#pocetak" aria-label="DigitalAdvero, na početak">
+      <svg class="brand__mark" aria-hidden="true"><use href="#da-mark"/></svg>
+      <span class="brand__word">DigitalAdvero</span>
+    </a>
+    <div class="header__nav">
+      <button class="index-toggle" type="button" data-index-toggle aria-expanded="false" aria-controls="indeks"><span data-index-label>Indeks</span><i aria-hidden="true"></i></button>
+      <button class="btn btn--sm header__cta" type="button" data-contact-open>Započnite projekat<span class="btn__ic"><svg aria-hidden="true"><use href="#i-arrow"/></svg></span></button>
+    </div>
   </header>
 
   <!-- Indeks (navigacija) -->
   <div class="index-panel" id="indeks" data-index-panel aria-hidden="true">
-    <nav aria-label="Indeks stranice">
+    <nav class="index-panel__nav" aria-label="Indeks stranice">
       <ol class="index-panel__list">
-        <li><a href="#pocetak" data-nav><span>01</span>DigitalAdvero</a></li>
-        <li><a href="#o-nama" data-nav><span>02</span>O nama</a></li>
-        <li><a href="#usluge" data-nav><span>03</span>Naše usluge</a></li>
-        <li><a href="#projekti" data-nav><span>04</span>Portfolio / Projekti</a>
+        <li><a href="#pocetak">Početak</a></li>
+        <li><a href="#usluge">Usluge</a></li>
+        <li><a href="#projekti">Projekti</a>
           <ol class="index-panel__sub" data-index-projects></ol>
         </li>
-        <li><a href="#zasto" data-nav><span>05</span>Zašto DigitalAdvero?</a></li>
-        <li><a href="#proces" data-nav><span>06</span>Kako radimo?</a></li>
-        <li><a href="#kontakt" data-nav><span>07</span>Kontakt</a></li>
+        <li><a href="#proces">Kako radimo</a></li>
+        <li><a href="#kontakt">Kontakt</a></li>
       </ol>
     </nav>
+    <div class="index-panel__aside">
+      <p class="index-panel__lead">Prvi razgovor je besplatan i bez obaveza.</p>
+      <div class="contact-list" data-contact-list></div>
+      <button class="btn" type="button" data-contact-open>Započnite projekat<span class="btn__ic"><svg aria-hidden="true"><use href="#i-arrow"/></svg></span></button>
+    </div>
   </div>
 
   <main id="sadrzaj" class="journey">
 
-    <!-- ===================== 01 — DigitalAdvero ===================== -->
+    <!-- Početak: pogled odozgo u toranj; usluge kruže oko otvora -->
     <section class="j-open" id="pocetak" aria-labelledby="hero-title">
       <div class="j-open__sticky">
         <div class="j-open__title" data-open-title>
-          <h1 class="j-title" id="hero-title" aria-label="DigitalAdvero"><span data-split-chars>Digital</span><em data-split-chars>Advero</em></h1>
-          <p class="j-sub">Digitalna agencija za web stranice, vizuelni identitet, digitalni marketing i automatizaciju poslovanja.</p>
+          <h1 class="j-title" id="hero-title" aria-label="DigitalAdvero"><span data-split-chars>Digital</span><span data-split-chars>Advero</span></h1>
         </div>
-        <p class="j-cue" data-cue>Skrolajte</p>
+        <div class="j-open__foot" data-cue>
+          <p class="j-sub">Digitalna agencija za web stranice, vizuelni identitet, digitalni marketing i automatizaciju poslovanja.</p>
+          <p class="j-cue" aria-hidden="true">Skrolajte</p>
+        </div>
       </div>
     </section>
 
-    <!-- ===================== 02 — O nama ===================== -->
-    <section class="j-cap" id="o-nama" aria-labelledby="about-title">
-      <div class="cap cap--left" data-cap>
-        <p class="cap__k">02 — O nama</p>
-        <h2 class="cap__t" id="about-title">Svaki ekran je jedno digitalno rješenje.</h2>
-        <p class="cap__p">DigitalAdvero spaja kreativni dizajn, savremene tehnologije i jasnu strategiju. Pomažemo firmama da se predstave profesionalno, privuku prave klijente i pojednostave poslovanje — od prve ideje do lansiranja i dalje.</p>
+    <!-- Ponor niz okno: tekst je ovdje za čitače ekrana i pretraživače, a u 3D prikazu ga nosi scena -->
+    <section class="j-dive" id="o-nama" aria-labelledby="about-title">
+      <div class="j-text">
+        <h2 class="j-text__t" id="about-title">O nama</h2>
+        <p class="j-text__p">DigitalAdvero spaja kreativni dizajn, savremene tehnologije i jasnu strategiju. Pomažemo firmama da se predstave profesionalno, privuku prave klijente i pojednostave poslovanje, od prve ideje do lansiranja i dalje.</p>
+        <div class="j-text__block" id="zasto">
+          <h3 class="j-text__h">Zašto DigitalAdvero</h3>
+          <ul class="j-text__list">
+            <li><b>Individualan pristup.</b> Nema šablona: rješenje kreiramo prema vašim ciljevima i publici.</li>
+            <li><b>Kreativna rješenja.</b> Ideje koje izdvajaju vaš brend i ostaju u sjećanju.</li>
+            <li><b>Savremene tehnologije.</b> Brza, sigurna i stabilna rješenja.</li>
+            <li><b>Fokus na kvalitet.</b> Pažnja prema detaljima u svakoj fazi.</li>
+            <li><b>Razumijevanje potreba klijenata.</b> Slušamo i govorimo jezikom vašeg poslovanja.</li>
+          </ul>
+        </div>
       </div>
     </section>
 
-    <!-- ===================== 03 — Naše usluge ===================== -->
-    <section class="j-cap" id="usluge" aria-labelledby="services-title">
-      <div class="cap cap--right" data-cap>
-        <p class="cap__k">03 — Naše usluge</p>
-        <h2 class="cap__t" id="services-title">Devet usluga. Jedan partner.</h2>
-        <ul class="cap__list">
-          <li>Izrada web stranica</li>
-          <li>Digitalni marketing</li>
-          <li>Grafički dizajn</li>
-          <li>Vizuelni identitet</li>
-          <li>Kreiranje promotivnog sadržaja</li>
-          <li>Digitalizacija poslovanja</li>
-          <li>Automatizacija poslovnih procesa</li>
-          <li>SMS marketing i automatizovane obavijesti</li>
-          <li>Individualna digitalna rješenja</li>
+    <!-- Doskok na DA znak i zid usluga. Lista ispod puni prstene oko otvora i plakate na zidu (data-short = kratki naziv u 3D) -->
+    <section class="j-land" id="usluge" data-land aria-labelledby="services-title">
+      <div class="j-text">
+        <h2 class="j-text__t" id="services-title">Naše usluge</h2>
+        <ul class="j-text__list j-text__list--cols" data-services data-slogan="Digitalizujemo vaš biznis">
+          <li data-screen="web" data-short="Web stranice">Izrada web stranica</li>
+          <li data-screen="marketing" data-short="Digitalni marketing">Digitalni marketing</li>
+          <li data-screen="design" data-short="Grafički dizajn">Grafički dizajn</li>
+          <li data-screen="identity" data-short="Vizuelni identitet">Vizuelni identitet</li>
+          <li data-screen="promo" data-short="Promotivni sadržaj">Kreiranje promotivnog sadržaja</li>
+          <li data-screen="digital" data-short="Digitalizacija">Digitalizacija poslovanja</li>
+          <li data-screen="auto" data-short="Automatizacija">Automatizacija poslovnih procesa</li>
+          <li data-screen="sms" data-short="SMS obavijesti">SMS marketing i automatizovane obavijesti</li>
+          <li data-screen="custom" data-short="Rješenja po mjeri">Individualna digitalna rješenja</li>
         </ul>
       </div>
     </section>
 
-    <!-- ===================== 04 — Portfolio / Projekti ===================== -->
+    <!-- Projekti: svaki ekran se skida sa zida -->
     <section class="j-wall" id="projekti" aria-labelledby="work-title">
-      <div class="j-cap j-wall__intro">
-        <div class="cap cap--left" data-cap>
-          <p class="cap__k">04 — Portfolio / Projekti</p>
-          <h2 class="cap__t" id="work-title">Uzmite jedan sa zida.</h2>
-          <p class="cap__p">Svaki ekran na zidu je jedan od naših koncepata. Skrolajte i pogledajte ih izbliza.</p>
-          <p class="cap__note"><span class="badge">Demo koncept</span> Prikazani projekti su demo koncepti s izmišljenim brendovima, kreirani kao ilustracija naših mogućnosti — ne predstavljaju stvarne klijente.</p>
-        </div>
+      <div class="j-text j-text--wall">
+        <h2 class="j-text__t" id="work-title">Projekti</h2>
+        <p class="j-text__p"><span class="badge">Demo koncept</span> Prikazani projekti su demo koncepti s izmišljenim brendovima, kreirani kao ilustracija naših mogućnosti. Ne predstavljaju stvarne klijente.</p>
       </div>
 
       <!--
@@ -156,17 +182,16 @@
             <div class="zcard__strips" data-zcard-strips></div>
           </div>
           <ol class="wall-index" data-wall-index aria-label="Projekti"></ol>
-          <p class="wall-count" aria-hidden="true"><b data-wall-current>01</b> / <span data-wall-total>06</span></p>
           <div class="wall-list">
             <article class="project" id="projekat-lumea" data-project data-accent="#2bb3a3" data-cover="assets/images/projects/lumea/cover.webp" data-cover-sm="assets/images/projects/lumea/cover-sm.webp">
               <figure class="project__media"><img src="assets/images/projects/lumea/cover-sm.webp" width="800" height="500" alt="Demo koncept: početna stranica stomatološke ordinacije Lumea s online zakazivanjem termina" loading="lazy" decoding="async"></figure>
               <div class="project__info">
-                <p class="project__meta"><span class="badge">Demo koncept</span><span>Web stranica · Online zakazivanje · SMS podsjetnici</span></p>
+                <div class="project__meta"><span class="badge">Demo koncept</span><ul class="tags"><li>Web stranica</li><li>Online zakazivanje</li><li>SMS podsjetnici</li></ul></div>
                 <h3 class="project__title">Lumea Dental</h3>
                 <p class="project__desc">Web stranica za stomatološku ordinaciju s online zakazivanjem termina u nekoliko klikova i automatskim SMS podsjetnicima prije dolaska.</p>
                 <div class="project__actions">
-                  <button class="j-link" type="button" data-project-open>Pogledaj detalje <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
-                  <button class="j-link j-link--muted" type="button" data-contact-open data-interest="Lumea Dental">Želim sličan projekat</button>
+                  <button class="link" type="button" data-project-open>Pogledaj detalje<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
+                  <button class="link link--muted" type="button" data-contact-open data-interest="Lumea Dental">Želim sličan projekat</button>
                 </div>
               </div>
               <template class="project__details">
@@ -187,12 +212,12 @@
             <article class="project" id="projekat-marena" data-project data-accent="#e0a458" data-cover="assets/images/projects/marena/cover.webp" data-cover-sm="assets/images/projects/marena/cover-sm.webp">
               <figure class="project__media"><img src="assets/images/projects/marena/cover-sm.webp" width="800" height="500" alt="Demo koncept: web stranica mediteranskog restorana Marena s online rezervacijom stola" loading="lazy" decoding="async"></figure>
               <div class="project__info">
-                <p class="project__meta"><span class="badge">Demo koncept</span><span>Web stranica · Digitalni meni · Rezervacije</span></p>
+                <div class="project__meta"><span class="badge">Demo koncept</span><ul class="tags"><li>Web stranica</li><li>Digitalni meni</li><li>Rezervacije</li></ul></div>
                 <h3 class="project__title">Marena Bistro</h3>
                 <p class="project__desc">Elegantna web prezentacija restorana s digitalnim menijem putem QR koda i online rezervacijama stolova.</p>
                 <div class="project__actions">
-                  <button class="j-link" type="button" data-project-open>Pogledaj detalje <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
-                  <button class="j-link j-link--muted" type="button" data-contact-open data-interest="Marena Bistro">Želim sličan projekat</button>
+                  <button class="link" type="button" data-project-open>Pogledaj detalje<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
+                  <button class="link link--muted" type="button" data-contact-open data-interest="Marena Bistro">Želim sličan projekat</button>
                 </div>
               </div>
               <template class="project__details">
@@ -213,12 +238,12 @@
             <article class="project" id="projekat-kovir" data-project data-accent="#d2783c" data-cover="assets/images/projects/kovir/cover.webp" data-cover-sm="assets/images/projects/kovir/cover-sm.webp">
               <figure class="project__media"><img src="assets/images/projects/kovir/cover-sm.webp" width="800" height="500" alt="Demo koncept: vizuelni identitet pržionice kafe Kovir — logotip, boje, tipografija i ambalaža" loading="lazy" decoding="async"></figure>
               <div class="project__info">
-                <p class="project__meta"><span class="badge">Demo koncept</span><span>Vizuelni identitet · Ambalaža · Društvene mreže</span></p>
+                <div class="project__meta"><span class="badge">Demo koncept</span><ul class="tags"><li>Vizuelni identitet</li><li>Ambalaža</li><li>Društvene mreže</li></ul></div>
                 <h3 class="project__title">Kovir Coffee</h3>
                 <p class="project__desc">Kompletan vizuelni identitet za pržionicu specijalne kafe — od logotipa i palete boja do linije ambalaže i objava.</p>
                 <div class="project__actions">
-                  <button class="j-link" type="button" data-project-open>Pogledaj detalje <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
-                  <button class="j-link j-link--muted" type="button" data-contact-open data-interest="Kovir Coffee">Želim sličan projekat</button>
+                  <button class="link" type="button" data-project-open>Pogledaj detalje<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
+                  <button class="link link--muted" type="button" data-contact-open data-interest="Kovir Coffee">Želim sličan projekat</button>
                 </div>
               </div>
               <template class="project__details">
@@ -239,12 +264,12 @@
             <article class="project" id="projekat-vigor" data-project data-accent="#b8f02e" data-cover="assets/images/projects/vigor/cover.webp" data-cover-sm="assets/images/projects/vigor/cover-sm.webp">
               <figure class="project__media"><img src="assets/images/projects/vigor/cover-sm.webp" width="800" height="500" alt="Demo koncept: kampanja za društvene mreže fitness studija Vigor" loading="lazy" decoding="async"></figure>
               <div class="project__info">
-                <p class="project__meta"><span class="badge">Demo koncept</span><span>Digitalni marketing · Promotivni sadržaj</span></p>
+                <div class="project__meta"><span class="badge">Demo koncept</span><ul class="tags"><li>Digitalni marketing</li><li>Promotivni sadržaj</li></ul></div>
                 <h3 class="project__title">Vigor Studio</h3>
                 <p class="project__desc">Sezonska kampanja za fitness studio: objave, reels, stories i plaćeni oglasi povezani jednim upečatljivim konceptom.</p>
                 <div class="project__actions">
-                  <button class="j-link" type="button" data-project-open>Pogledaj detalje <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
-                  <button class="j-link j-link--muted" type="button" data-contact-open data-interest="Vigor Studio">Želim sličan projekat</button>
+                  <button class="link" type="button" data-project-open>Pogledaj detalje<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
+                  <button class="link link--muted" type="button" data-contact-open data-interest="Vigor Studio">Želim sličan projekat</button>
                 </div>
               </div>
               <template class="project__details">
@@ -265,12 +290,12 @@
             <article class="project" id="projekat-atrio" data-project data-accent="#7b7cff" data-cover="assets/images/projects/atrio/cover.webp" data-cover-sm="assets/images/projects/atrio/cover-sm.webp">
               <figure class="project__media"><img src="assets/images/projects/atrio/cover-sm.webp" width="800" height="500" alt="Demo koncept: interni sistem za narudžbe i proizvodnju proizvođača namještaja Atrio" loading="lazy" decoding="async"></figure>
               <div class="project__info">
-                <p class="project__meta"><span class="badge">Demo koncept</span><span>Digitalizacija · Automatizacija procesa</span></p>
+                <div class="project__meta"><span class="badge">Demo koncept</span><ul class="tags"><li>Digitalizacija</li><li>Automatizacija procesa</li></ul></div>
                 <h3 class="project__title">Atrio Namještaj</h3>
                 <p class="project__desc">Interni sistem za narudžbe, proizvodnju i isporuke — uz automatske naloge, SMS obavijesti kupcima i izvještaje.</p>
                 <div class="project__actions">
-                  <button class="j-link" type="button" data-project-open>Pogledaj detalje <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
-                  <button class="j-link j-link--muted" type="button" data-contact-open data-interest="Atrio Namještaj">Želim sličan projekat</button>
+                  <button class="link" type="button" data-project-open>Pogledaj detalje<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
+                  <button class="link link--muted" type="button" data-contact-open data-interest="Atrio Namještaj">Želim sličan projekat</button>
                 </div>
               </div>
               <template class="project__details">
@@ -291,12 +316,12 @@
             <article class="project" id="projekat-verdea" data-project data-accent="#a9c49a" data-cover="assets/images/projects/verdea/cover.webp" data-cover-sm="assets/images/projects/verdea/cover-sm.webp">
               <figure class="project__media"><img src="assets/images/projects/verdea/cover-sm.webp" width="800" height="500" alt="Demo koncept: web shop prirodne kozmetike Verdea" loading="lazy" decoding="async"></figure>
               <div class="project__info">
-                <p class="project__meta"><span class="badge">Demo koncept</span><span>Web shop · Automatizovane obavijesti</span></p>
+                <div class="project__meta"><span class="badge">Demo koncept</span><ul class="tags"><li>Web shop</li><li>Automatizovane obavijesti</li></ul></div>
                 <h3 class="project__title">Verdea</h3>
                 <p class="project__desc">Online prodavnica prirodne kozmetike s jednostavnom kupovinom i automatskim obavijestima od narudžbe do isporuke.</p>
                 <div class="project__actions">
-                  <button class="j-link" type="button" data-project-open>Pogledaj detalje <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
-                  <button class="j-link j-link--muted" type="button" data-contact-open data-interest="Verdea">Želim sličan projekat</button>
+                  <button class="link" type="button" data-project-open>Pogledaj detalje<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
+                  <button class="link link--muted" type="button" data-contact-open data-interest="Verdea">Želim sličan projekat</button>
                 </div>
               </div>
               <template class="project__details">
@@ -319,47 +344,31 @@
       </div>
     </section>
 
-    <!-- ===================== 05 — Zašto DigitalAdvero? ===================== -->
-    <section class="j-cap" id="zasto" aria-labelledby="why-title">
-      <div class="cap cap--left" data-cap>
-        <p class="cap__k">05 — Zašto DigitalAdvero?</p>
-        <h2 class="cap__t" id="why-title">Zašto DigitalAdvero?</h2>
-        <ol class="cap__list cap__list--num">
-          <li><b>Individualan pristup.</b> Nema šablona — rješenje kreiramo prema vašim ciljevima i publici.</li>
-          <li><b>Kreativna rješenja.</b> Ideje koje izdvajaju vaš brend i ostaju u sjećanju.</li>
-          <li><b>Savremene tehnologije.</b> Brza, sigurna i stabilna rješenja.</li>
-          <li><b>Fokus na kvalitet.</b> Pažnja prema detaljima u svakoj fazi.</li>
-          <li><b>Razumijevanje potreba klijenata.</b> Slušamo i govorimo jezikom vašeg poslovanja.</li>
+    <!-- Vožnja uz zid: šest spratova, šest koraka rada (data-steps puni LED trake u tornju) -->
+    <section class="j-rise" id="proces" aria-labelledby="process-title">
+      <div class="j-text">
+        <h2 class="j-text__t" id="process-title">Kako radimo</h2>
+        <ol class="j-text__list j-text__list--steps" data-steps>
+          <li><b>Upoznavanje</b> <span>Razgovaramo o ciljevima i izazovima.</span></li>
+          <li><b>Analiza i strategija</b> <span>Plan, struktura i prijedlog rješenja.</span></li>
+          <li><b>Dizajn i koncept</b> <span>Vizuelni koncept uz vaše povratne informacije.</span></li>
+          <li><b>Razvoj i izrada</b> <span>Brzo, sigurno i responzivno rješenje.</span></li>
+          <li><b>Testiranje i lansiranje</b> <span>Provjera na svim uređajima, pa objava.</span></li>
+          <li><b>Podrška i rast</b> <span>Održavanje i stalno unapređenje.</span></li>
         </ol>
       </div>
     </section>
 
-    <!-- ===================== 06 — Kako radimo? ===================== -->
-    <section class="j-cap" id="proces" aria-labelledby="process-title">
-      <div class="cap cap--right" data-cap>
-        <p class="cap__k">06 — Kako radimo?</p>
-        <h2 class="cap__t" id="process-title">Kako radimo?</h2>
-        <ol class="cap__list cap__list--num">
-          <li><b>Upoznavanje</b> — razgovaramo o ciljevima i izazovima.</li>
-          <li><b>Analiza i strategija</b> — plan, struktura i prijedlog rješenja.</li>
-          <li><b>Dizajn i koncept</b> — vizuelni koncept uz vaše povratne informacije.</li>
-          <li><b>Razvoj i izrada</b> — brzo, sigurno i responzivno rješenje.</li>
-          <li><b>Testiranje i lansiranje</b> — provjera na svim uređajima, pa objava.</li>
-          <li><b>Podrška i rast</b> — održavanje i stalno unapređenje.</li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- ===================== 07 — Kontakt ===================== -->
+    <!-- Kontakt: izlaz iznad tornja -->
     <section class="j-end" id="kontakt" aria-labelledby="contact-title">
       <div class="j-end__sticky">
         <div class="j-end__inner" data-end>
-          <h2 class="j-end__title" id="contact-title">Vaš projekat, sljedeći<br>na zidu.</h2>
-          <p class="j-end__p">Web stranice, vizuelni identiteti, kampanje i automatizovani sistemi. Javite nam se — zajedno ćemo pronaći rješenje za vaše poslovanje.</p>
-          <button class="j-btn" type="button" data-contact-open>Započnite projekat <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <h2 class="j-end__title" id="contact-title">Vaš projekat, sljedeći na zidu.</h2>
+          <p class="j-end__p">Recite nam šta vam treba. Prvi razgovor je besplatan i bez obaveza.</p>
+          <button class="btn" type="button" data-contact-open>Započnite projekat<span class="btn__ic"><svg aria-hidden="true"><use href="#i-arrow"/></svg></span></button>
           <div class="j-end__contact" data-contact-inline></div>
         </div>
-        <p class="j-end__copy">07 — Kontakt · © <span data-year>2026</span> DigitalAdvero</p>
+        <p class="j-end__copy">© <span data-year>2026</span> DigitalAdvero</p>
       </div>
     </section>
   </main>
@@ -369,15 +378,16 @@
     <div class="modal__backdrop" data-modal-close></div>
     <div class="modal__panel" data-lenis-prevent>
       <div class="modal__top">
-        <p class="modal__meta" data-modal-meta></p>
+        <div class="modal__meta" data-modal-meta></div>
         <button class="modal__close" type="button" data-modal-close aria-label="Zatvori"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <h3 class="modal__title" id="modal-title" data-modal-title></h3>
       <div class="modal__content" data-modal-content></div>
-      <p class="modal__demo" data-modal-demo>Demo koncept: izmišljeni brend kreiran isključivo kao demonstracija naših mogućnosti — nije stvarni klijent niti realizovan projekat.</p>
+      <p class="modal__demo" data-modal-demo>Demo koncept: izmišljeni brend kreiran isključivo kao demonstracija naših mogućnosti. Nije stvarni klijent niti realizovan projekat.</p>
       <div class="modal__nav">
-        <button type="button" class="j-link" data-modal-prev><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Prethodni</button>
-        <button type="button" class="j-link" data-modal-next>Sljedeći<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button type="button" class="link link--back" data-modal-prev><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Prethodni</button>
+        <button type="button" class="btn btn--sm btn--ghost" data-contact-open>Želim sličan projekat</button>
+        <button type="button" class="link" data-modal-next>Sljedeći<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>
     </div>
   </div>
@@ -387,10 +397,11 @@
     <div class="modal__backdrop" data-contact-close></div>
     <div class="modal__panel" data-lenis-prevent>
       <div class="modal__top">
-        <p class="modal__meta">07 — Kontakt</p>
+        <svg class="modal__mark" aria-hidden="true"><use href="#da-mark"/></svg>
         <button class="modal__close" type="button" data-contact-close aria-label="Zatvori"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <h3 class="modal__title" id="contact-modal-title">Započnite projekat</h3>
+      <p class="modal__lead">Recite nam šta vam treba. Prvi razgovor je besplatan i bez obaveza.</p>
       <div class="contact-list" data-contact-list></div>
       <div class="socials" data-socials></div>
       <form class="contact-form" id="upit" data-contact-form novalidate>
@@ -420,7 +431,7 @@
         <label class="field"><span>Poruka *</span><textarea name="poruka" rows="4" required placeholder="Ukratko opišite projekat ili pitanje…"></textarea></label>
         <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="form-foot">
-          <button class="j-btn j-btn--sm" type="submit">Pošalji upit <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <button class="btn" type="submit">Pošalji upit<span class="btn__ic"><svg aria-hidden="true"><use href="#i-arrow"/></svg></span></button>
           <p class="form-status" data-form-status role="status" aria-live="polite"></p>
         </div>
       </form>
